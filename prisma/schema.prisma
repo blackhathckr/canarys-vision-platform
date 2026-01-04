@@ -1,0 +1,780 @@
+// Canarys Vision Platform - Database Schema
+// PostgreSQL Database Schema with Prisma ORM
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// USER MANAGEMENT
+// ============================================================================
+
+//
+// User Model
+// Represents all users in the system with role-based access control
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  password  String
+  firstName String
+  lastName  String
+  avatar    String?
+  role      UserRole  @default(MEMBER)
+  isActive  Boolean   @default(true)
+  lastLogin DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // Relations
+  teamMemberships    TeamMember[]
+  assignedActivities Activity[]
+  comments           Comment[]
+  notifications      Notification[]
+  auditLogs          AuditLog[]
+  createdVisions     Vision[]       @relation("VisionCreator")
+  uploadedDocuments  Document[]
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+enum UserRole {
+  CEO
+  COO
+  CIO
+  CTO
+  TEAM_LEAD
+  MEMBER
+  VIEWER
+}
+
+// ============================================================================
+// VISION MANAGEMENT
+// ============================================================================
+
+//
+// Vision Model
+// Main entity representing company visions with year spans
+
+model Vision {
+  id          String       @id @default(cuid())
+  title       String
+  description String?      @db.Text
+  startYear   Int
+  endYear     Int
+  status      VisionStatus @default(ACTIVE)
+  progress    Float        @default(0)
+  createdById String
+  createdBy   User         @relation("VisionCreator", fields: [createdById], references: [id])
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // Relations
+  items        VisionItem[]
+  milestones   Milestone[]
+  teams        Team[]
+  activities   Activity[]
+  reviews      Review[]
+  documents    Document[]
+  galleryItems GalleryItem[]
+  risks        Risk[]
+  challenges   Challenge[]
+
+  @@index([status])
+  @@index([createdById])
+  @@map("visions")
+}
+
+enum VisionStatus {
+  DRAFT
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  ARCHIVED
+}
+
+//
+// VisionItem Model
+// Individual items within a vision (numbered 1, 2, 3, etc.)
+
+model VisionItem {
+  id          String   @id @default(cuid())
+  visionId    String
+  vision      Vision   @relation(fields: [visionId], references: [id], onDelete: Cascade)
+  title       String
+  description String?  @db.Text
+  order       Int
+  progress    Float    @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  activities Activity[]
+
+  @@index([visionId])
+  @@map("vision_items")
+}
+
+//
+// Milestone Model
+// Year-based milestones (Y1, Y2, Y3, etc.)
+
+model Milestone {
+  id          String          @id @default(cuid())
+  visionId    String
+  vision      Vision          @relation(fields: [visionId], references: [id], onDelete: Cascade)
+  year        Int
+  label       String // Y1, Y2, Y3, etc.
+  title       String
+  description String?         @db.Text
+  targetDate  DateTime?
+  status      MilestoneStatus @default(NOT_STARTED)
+  progress    Float           @default(0)
+  order       Int
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  // Relations
+  activities Activity[]
+  reviews    Review[]
+
+  @@index([visionId])
+  @@index([year])
+  @@map("milestones")
+}
+
+enum MilestoneStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  AT_RISK
+  COMPLETED
+  DELAYED
+}
+
+// ============================================================================
+// TEAM MANAGEMENT
+// ============================================================================
+
+//
+// Team Model
+// Hierarchical team structure with parent-child relationships
+
+model Team {
+  id          String   @id @default(cuid())
+  visionId    String?
+  vision      Vision?  @relation(fields: [visionId], references: [id], onDelete: SetNull)
+  name        String
+  description String?  @db.Text
+  color       String? // For UI visualization
+  parentId    String?
+  parent      Team?    @relation("TeamHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  subTeams    Team[]   @relation("TeamHierarchy")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  members    TeamMember[]
+  activities Activity[]
+  reviews    Review[]
+
+  @@index([visionId])
+  @@index([parentId])
+  @@map("teams")
+}
+
+//
+// TeamMember Model
+// Junction table for user-team relationships
+
+model TeamMember {
+  id       String         @id @default(cuid())
+  teamId   String
+  team     Team           @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role     TeamMemberRole @default(MEMBER)
+  joinedAt DateTime       @default(now())
+
+  @@unique([teamId, userId])
+  @@index([userId])
+  @@index([teamId])
+  @@map("team_members")
+}
+
+enum TeamMemberRole {
+  LEAD
+  MEMBER
+  CONTRIBUTOR
+}
+
+// ============================================================================
+// ACTIVITY MANAGEMENT
+// ============================================================================
+
+//
+// Activity Model
+// Activities and sub-activities with hierarchical structure
+
+model Activity {
+  id           String         @id @default(cuid())
+  visionId     String
+  vision       Vision         @relation(fields: [visionId], references: [id], onDelete: Cascade)
+  milestoneId  String?
+  milestone    Milestone?     @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  visionItemId String?
+  visionItem   VisionItem?    @relation(fields: [visionItemId], references: [id], onDelete: SetNull)
+  teamId       String?
+  team         Team?          @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  parentId     String?
+  parent       Activity?      @relation("ActivityHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  subActivities Activity[]    @relation("ActivityHierarchy")
+
+  title          String
+  description    String?        @db.Text
+  status         ActivityStatus @default(NOT_STARTED)
+  priority       Priority       @default(MEDIUM)
+  progress       Float          @default(0)
+  startDate      DateTime?
+  endDate        DateTime?
+  estimatedHours Float?
+  actualHours    Float?
+
+  assignedToId String?
+  assignedTo   User?   @relation(fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  blockedBy   ActivityDependency[] @relation("BlockedActivities")
+  blocking    ActivityDependency[] @relation("BlockingActivities")
+  attachments Document[]
+  comments    Comment[]
+
+  @@index([visionId])
+  @@index([milestoneId])
+  @@index([teamId])
+  @@index([assignedToId])
+  @@index([status])
+  @@map("activities")
+}
+
+enum ActivityStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+//
+// ActivityDependency Model
+// Manages dependencies between activities
+
+model ActivityDependency {
+  id             String         @id @default(cuid())
+  activityId     String
+  activity       Activity       @relation("BlockedActivities", fields: [activityId], references: [id], onDelete: Cascade)
+  dependsOnId    String
+  dependsOn      Activity       @relation("BlockingActivities", fields: [dependsOnId], references: [id], onDelete: Cascade)
+  dependencyType DependencyType @default(FINISH_TO_START)
+
+  @@unique([activityId, dependsOnId])
+  @@index([activityId])
+  @@index([dependsOnId])
+  @@map("activity_dependencies")
+}
+
+enum DependencyType {
+  FINISH_TO_START
+  START_TO_START
+  FINISH_TO_FINISH
+  START_TO_FINISH
+}
+
+// ============================================================================
+// REVIEW SYSTEM
+// ============================================================================
+
+//
+// Review Model
+// Monthly/periodic reviews for tracking progress
+
+model Review {
+  id          String       @id @default(cuid())
+  visionId    String
+  vision      Vision       @relation(fields: [visionId], references: [id], onDelete: Cascade)
+  milestoneId String?
+  milestone   Milestone?   @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  teamId      String?
+  team        Team?        @relation(fields: [teamId], references: [id], onDelete: SetNull)
+
+  title       String
+  reviewDate  DateTime
+  period      String       @db.VarChar(50) // e.g., "January 2025", "Q1 2025"
+  summary     String?      @db.Text
+  status      ReviewStatus @default(DRAFT)
+
+  versionControl  String? @db.Text
+  accomplishments String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  challenges       Challenge[]
+  features         ReviewFeature[]
+  fishboneDiagrams FishboneDiagram[]
+  documents        Document[]
+
+  @@index([visionId])
+  @@index([reviewDate])
+  @@map("reviews")
+}
+
+enum ReviewStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  PUBLISHED
+}
+
+//
+// ReviewFeature Model
+// Features listed in reviews
+
+model ReviewFeature {
+  id          String        @id @default(cuid())
+  reviewId    String
+  review      Review        @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  title       String
+  description String?       @db.Text
+  status      FeatureStatus @default(PLANNED)
+  order       Int
+  createdAt   DateTime      @default(now())
+
+  @@index([reviewId])
+  @@map("review_features")
+}
+
+enum FeatureStatus {
+  PLANNED
+  IN_DEVELOPMENT
+  COMPLETED
+  DEFERRED
+}
+
+// ============================================================================
+// RISK & CHALLENGE MANAGEMENT
+// ============================================================================
+
+//
+// Challenge Model
+// Challenges identified in reviews or visions
+
+model Challenge {
+  id          String          @id @default(cuid())
+  visionId    String?
+  vision      Vision?         @relation(fields: [visionId], references: [id], onDelete: Cascade)
+  reviewId    String?
+  review      Review?         @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String          @db.Text
+  severity    Severity        @default(MEDIUM)
+  status      ChallengeStatus @default(OPEN)
+  impact      String?         @db.Text
+  mitigation  String?         @db.Text
+
+  assignedToId   String?
+  identifiedDate DateTime @default(now())
+  resolvedDate   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  comments      Comment[]
+  fishboneItems FishboneItem[]
+
+  @@index([visionId])
+  @@index([reviewId])
+  @@index([status])
+  @@map("challenges")
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ChallengeStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  DEFERRED
+}
+
+//
+// Risk Model
+// Risk management for visions
+
+model Risk {
+  id          String          @id @default(cuid())
+  visionId    String
+  vision      Vision          @relation(fields: [visionId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String          @db.Text
+  category    RiskCategory
+  severity    Severity        @default(MEDIUM)
+  probability RiskProbability @default(MEDIUM)
+  impact      String?         @db.Text
+  mitigation  String?         @db.Text
+  contingency String?         @db.Text
+  status      RiskStatus      @default(IDENTIFIED)
+
+  ownerId        String?
+  identifiedDate DateTime @default(now())
+  reviewDate     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  comments Comment[]
+
+  @@index([visionId])
+  @@index([status])
+  @@map("risks")
+}
+
+enum RiskCategory {
+  TECHNICAL
+  OPERATIONAL
+  FINANCIAL
+  STRATEGIC
+  COMPLIANCE
+  EXTERNAL
+}
+
+enum RiskProbability {
+  VERY_LOW
+  LOW
+  MEDIUM
+  HIGH
+  VERY_HIGH
+}
+
+enum RiskStatus {
+  IDENTIFIED
+  ASSESSED
+  MITIGATED
+  MONITORING
+  CLOSED
+  OCCURRED
+}
+
+// ============================================================================
+// FISHBONE DIAGRAM (ROOT CAUSE ANALYSIS)
+// ============================================================================
+
+//
+// FishboneDiagram Model
+// Ishikawa/Fishbone diagrams for root cause analysis
+
+model FishboneDiagram {
+  id        String   @id @default(cuid())
+  reviewId  String?
+  review    Review?  @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  title     String
+  problem   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  categories FishboneCategory[]
+
+  @@index([reviewId])
+  @@map("fishbone_diagrams")
+}
+
+//
+// FishboneCategory Model
+// Categories in fishbone diagram (6Ms)
+
+model FishboneCategory {
+  id                String          @id @default(cuid())
+  fishboneDiagramId String
+  diagram           FishboneDiagram @relation(fields: [fishboneDiagramId], references: [id], onDelete: Cascade)
+
+  name  String // Man, Machine, Method, Material, Measurement, Mother Nature
+  order Int
+  color String?
+
+  // Relations
+  items FishboneItem[]
+
+  @@index([fishboneDiagramId])
+  @@map("fishbone_categories")
+}
+
+//
+// FishboneItem Model
+// Individual causes in fishbone diagram
+
+model FishboneItem {
+  id          String           @id @default(cuid())
+  categoryId  String
+  category    FishboneCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  challengeId String?
+  challenge   Challenge?       @relation(fields: [challengeId], references: [id], onDelete: SetNull)
+
+  cause     String  @db.Text
+  subCause  String? @db.Text
+  order     Int
+
+  createdAt DateTime @default(now())
+
+  @@index([categoryId])
+  @@map("fishbone_items")
+}
+
+// ============================================================================
+// DOCUMENT & GALLERY MANAGEMENT
+// ============================================================================
+
+//
+// Document Model
+// File/document management with Azure Blob Storage
+
+model Document {
+  id         String    @id @default(cuid())
+  visionId   String?
+  vision     Vision?   @relation(fields: [visionId], references: [id], onDelete: Cascade)
+  reviewId   String?
+  review     Review?   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  activityId String?
+  activity   Activity? @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  title        String
+  description  String?          @db.Text
+  fileName     String
+  fileSize     Int
+  fileType     String
+  azureBlobUrl String
+  category     DocumentCategory?
+  tags         String[]         @default([])
+
+  uploadedById String
+  uploadedBy   User   @relation(fields: [uploadedById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([visionId])
+  @@index([reviewId])
+  @@index([activityId])
+  @@index([uploadedById])
+  @@map("documents")
+}
+
+enum DocumentCategory {
+  REPORT
+  PRESENTATION
+  SPREADSHEET
+  SPECIFICATION
+  MEETING_NOTES
+  OTHER
+}
+
+//
+// GalleryItem Model
+// Media gallery (images, videos) with Azure Blob Storage
+
+model GalleryItem {
+  id           String   @id @default(cuid())
+  visionId     String
+  vision       Vision   @relation(fields: [visionId], references: [id], onDelete: Cascade)
+
+  title        String
+  description  String?  @db.Text
+  fileName     String
+  fileSize     Int
+  fileType     String // image/png, image/jpeg, video/mp4, etc.
+  azureBlobUrl String
+  thumbnailUrl String?
+  tags         String[] @default([])
+  category     String?  // Category for filtering/sorting (e.g., "Marketing", "Product", "Team", etc.)
+
+  uploadedById String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([visionId])
+  @@index([category])
+  @@map("gallery_items")
+}
+
+// ============================================================================
+// ANALYTICS & METRICS
+// ============================================================================
+
+//
+// Metric Model
+// Stores various metrics and KPIs
+
+model Metric {
+  id          String         @id @default(cuid())
+  visionId    String?
+
+  name        String
+  description String?        @db.Text
+  category    MetricCategory
+  value       Float
+  unit        String? // %, hours, count, etc.
+  target      Float?
+  period      String         @db.VarChar(50) // "2025-01", "Q1 2025", etc.
+  recordedAt  DateTime       @default(now())
+
+  metadata  Json? // Flexible field for additional data
+
+  createdAt DateTime @default(now())
+
+  @@index([visionId])
+  @@index([category])
+  @@index([period])
+  @@map("metrics")
+}
+
+enum MetricCategory {
+  PROGRESS
+  PERFORMANCE
+  QUALITY
+  EFFICIENCY
+  TEAM_VELOCITY
+  CUSTOM
+}
+
+// ============================================================================
+// COLLABORATION FEATURES
+// ============================================================================
+
+//
+// Comment Model
+// Comments on activities, challenges, and risks
+
+model Comment {
+  id      String @id @default(cuid())
+  content String @db.Text
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  activityId  String?
+  activity    Activity?  @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  challengeId String?
+  challenge   Challenge? @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  riskId      String?
+  risk        Risk?      @relation(fields: [riskId], references: [id], onDelete: Cascade)
+
+  mentions String[] @default([]) // User IDs mentioned
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([activityId])
+  @@index([challengeId])
+  @@index([riskId])
+  @@map("comments")
+}
+
+//
+// Notification Model
+// In-app notifications for users
+
+model Notification {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type      NotificationType
+  title     String
+  message   String           @db.Text
+  actionUrl String?
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+
+  metadata Json? // Additional context
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+  @@map("notifications")
+}
+
+enum NotificationType {
+  MENTION
+  ASSIGNMENT
+  COMMENT
+  REVIEW_DUE
+  MILESTONE_ACHIEVED
+  RISK_ALERT
+  CHALLENGE_UPDATE
+  ACTIVITY_COMPLETED
+  SYSTEM
+}
+
+//
+// AuditLog Model
+// Tracks all important actions in the system
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  userId     String?
+  user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  action     AuditAction
+  entityType String // Vision, Activity, Team, etc.
+  entityId   String
+  changes    Json? // Before/after snapshot
+  ipAddress  String?
+  userAgent  String?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([entityType])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  VIEW
+  EXPORT
+  LOGIN
+  LOGOUT
+}
