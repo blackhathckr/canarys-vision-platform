@@ -12,7 +12,6 @@ import Link from 'next/link';
 import { useDebounce } from 'use-debounce';
 import {
   Search,
-  Filter,
   Plus,
   Loader2,
   ArrowUpDown,
@@ -20,6 +19,10 @@ import {
   LayoutGrid,
   List,
 } from 'lucide-react';
+
+import { PageLoader } from '@/components/ui/page-loader';
+import { EmptyState } from '@/components/ui/empty-state';
+import activitiesLottie from '@/assets/lotties/activities.json';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -176,9 +179,10 @@ export function ActivityList({
 
   if (isLoading && activities.length === 0) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
+      <PageLoader
+        lottieData={activitiesLottie}
+        text="Loading activities..."
+      />
     );
   }
 
@@ -322,17 +326,17 @@ export function ActivityList({
 
       {/* Activity List */}
       {activities.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <Filter className="h-12 w-12 text-muted-foreground/50" />
-            <h3 className="mt-4 text-lg font-semibold">No activities found</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {hasActiveFilters
-                ? 'Try adjusting your filters'
-                : 'Get started by creating your first activity'}
-            </p>
-            {showAddButton && canCreate && !hasActiveFilters && (
-              <Button asChild className="mt-4">
+        <EmptyState
+          lottieData={activitiesLottie}
+          title="No activities found"
+          description={
+            hasActiveFilters
+              ? 'Try adjusting your filters'
+              : 'Get started by creating your first activity'
+          }
+          action={
+            showAddButton && canCreate && !hasActiveFilters ? (
+              <Button asChild>
                 <Link
                   href={`/activities/new${visionId ? `?visionId=${visionId}` : ''}`}
                 >
@@ -340,9 +344,9 @@ export function ActivityList({
                   Create Activity
                 </Link>
               </Button>
-            )}
-          </CardContent>
-        </Card>
+            ) : undefined
+          }
+        />
       ) : viewMode === 'grid' ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {activities.map((activity) => (

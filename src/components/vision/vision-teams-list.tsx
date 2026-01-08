@@ -13,13 +13,15 @@ import { toast } from 'sonner';
 import {
   Plus,
   Users,
-  FolderTree,
   MoreHorizontal,
   Trash2,
   ExternalLink,
   Loader2,
   X,
 } from 'lucide-react';
+
+import { EmptyState } from '@/components/ui/empty-state';
+import visionsLottie from '@/assets/lotties/visions.json';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -206,15 +208,11 @@ export function VisionTeamsList({
 
   if (teams.length === 0 && !canEdit) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center justify-center py-12">
-          <Users className="h-12 w-12 text-muted-foreground/50" />
-          <h3 className="mt-4 text-lg font-semibold">No teams assigned</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            No teams are currently assigned to this vision.
-          </p>
-        </CardContent>
-      </Card>
+      <EmptyState
+        lottieData={visionsLottie}
+        title="No teams assigned"
+        description="No teams are currently assigned to this vision."
+      />
     );
   }
 
@@ -350,24 +348,19 @@ export function VisionTeamsList({
 
       {/* Teams Grid */}
       {teams.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <FolderTree className="h-12 w-12 text-muted-foreground/50" />
-            <h3 className="mt-4 text-lg font-semibold">No teams assigned</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Assign teams to collaborate on this vision.
-            </p>
-            {canEdit && (
-              <Button
-                onClick={() => setShowAddDialog(true)}
-                className="mt-4"
-              >
+        <EmptyState
+          lottieData={visionsLottie}
+          title="No teams assigned"
+          description="Assign teams to collaborate on this vision."
+          action={
+            canEdit ? (
+              <Button onClick={() => setShowAddDialog(true)}>
                 <Plus className="mr-2 h-4 w-4" />
                 Assign Team
               </Button>
-            )}
-          </CardContent>
-        </Card>
+            ) : undefined
+          }
+        />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {teams.map((team) => (

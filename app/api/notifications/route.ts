@@ -25,6 +25,8 @@ export async function GET(request: NextRequest) {
     const query = notificationQuerySchema.parse({
       unreadOnly: searchParams.get('unreadOnly'),
       type: searchParams.get('type'),
+      dateFrom: searchParams.get('dateFrom'),
+      dateTo: searchParams.get('dateTo'),
       page: searchParams.get('page'),
       limit: searchParams.get('limit'),
     });
@@ -40,6 +42,21 @@ export async function GET(request: NextRequest) {
 
     if (query.type) {
       where.type = query.type;
+    }
+
+    // Date filtering
+    if (query.dateFrom || query.dateTo) {
+      const createdAtFilter: Record<string, Date> = {};
+      if (query.dateFrom) {
+        createdAtFilter.gte = query.dateFrom;
+      }
+      if (query.dateTo) {
+        // Set to end of day for dateTo
+        const endOfDay = new Date(query.dateTo);
+        endOfDay.setHours(23, 59, 59, 999);
+        createdAtFilter.lte = endOfDay;
+      }
+      where.createdAt = createdAtFilter;
     }
 
     const skip = (query.page - 1) * query.limit;

@@ -9,7 +9,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { AlertTriangle, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
+
+import { EmptyState } from '@/components/ui/empty-state';
+import challengesLottie from '@/assets/lotties/challenges.json';
 
 import { ChallengeCard, ChallengeCardCompact } from './challenge-card';
 import {
@@ -96,11 +99,11 @@ export function ChallengeList({
 
   if (challenges.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center">
-        <AlertTriangle className="h-12 w-12 text-muted-foreground/50" />
-        <h3 className="mt-4 text-lg font-semibold">No challenges</h3>
-        <p className="mt-2 text-sm text-muted-foreground">{emptyMessage}</p>
-      </div>
+      <EmptyState
+        lottieData={challengesLottie}
+        title="No challenges"
+        description={emptyMessage}
+      />
     );
   }
 

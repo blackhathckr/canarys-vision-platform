@@ -11,7 +11,6 @@ import { Suspense } from 'react';
 import { format } from 'date-fns';
 import {
   ArrowLeft,
-  Edit,
   MoreVertical,
   Trash2,
   Calendar,
@@ -42,6 +41,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ActivityCard } from '@/components/activity/activity-card';
 import { CommentsSection } from '@/components/collaboration/comments-section';
+import { EditActivityDialog } from '@/components/activity/edit-activity-dialog';
 
 interface ActivityDetailPageProps {
   params: Promise<{ id: string }>;
@@ -255,12 +255,26 @@ async function ActivityDetail({ activityId }: { activityId: string }) {
         {/* Actions */}
         <div className="flex items-center gap-2">
           {canEdit && (
-            <Button variant="outline" asChild>
-              <Link href={`/activities/${activity.id}/edit`}>
-                <Edit className="mr-2 h-4 w-4" />
-                Edit
-              </Link>
-            </Button>
+            <EditActivityDialog
+              activity={{
+                id: activity.id,
+                title: activity.title,
+                description: activity.description,
+                visionId: activity.vision.id,
+                milestoneId: activity.milestoneId,
+                visionItemId: activity.visionItemId,
+                teamId: activity.teamId,
+                parentId: activity.parentId,
+                status: activity.status,
+                priority: activity.priority,
+                progress: activity.progress,
+                startDate: activity.startDate?.toISOString() || null,
+                endDate: activity.endDate?.toISOString() || null,
+                estimatedHours: activity.estimatedHours,
+                actualHours: activity.actualHours,
+                assignedToId: activity.assignedToId,
+              }}
+            />
           )}
 
           {canDelete && (

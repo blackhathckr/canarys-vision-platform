@@ -12,14 +12,8 @@ import { auth } from '@/lib/auth/auth-options';
 import { prisma } from '@/lib/db/prisma';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { ReviewComparison } from '@/components/review/review-comparison';
+import { CompareVisionSelector } from '@/components/review/compare-vision-selector';
 
 interface ComparePageProps {
   searchParams: Promise<{
@@ -111,26 +105,7 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form className="flex items-end gap-4">
-            <div className="flex-1">
-              <label className="text-sm font-medium mb-2 block">Vision</label>
-              <select
-                name="visionId"
-                defaultValue={params.visionId || ''}
-                className="w-full rounded-md border px-3 py-2 text-sm"
-              >
-                <option value="">Select a vision</option>
-                {visions.map((vision) => (
-                  <option key={vision.id} value={vision.id}>
-                    {vision.title} ({vision._count.reviews} reviews)
-                  </option>
-                ))}
-              </select>
-            </div>
-            <Button type="submit" variant="secondary">
-              Load Reviews
-            </Button>
-          </form>
+          <CompareVisionSelector visions={visions} />
         </CardContent>
       </Card>
 

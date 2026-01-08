@@ -180,9 +180,9 @@ export function FishboneForm({
               <FormItem>
                 <FormLabel>Link to Review (Optional)</FormLabel>
                 <Select
-                  value={field.value || ''}
+                  value={field.value || '__none__'}
                   onValueChange={(value) =>
-                    field.onChange(value === '' ? null : value)
+                    field.onChange(value === '__none__' ? null : value)
                   }
                 >
                   <FormControl>
@@ -191,7 +191,7 @@ export function FishboneForm({
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="">No specific review</SelectItem>
+                    <SelectItem value="__none__">No specific review</SelectItem>
                     {reviews.map((review) => (
                       <SelectItem key={review.id} value={review.id}>
                         {review.period} - {review.title}

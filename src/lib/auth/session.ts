@@ -89,6 +89,7 @@ export async function isExecutive(): Promise<boolean> {
     UserRole.COO,
     UserRole.CIO,
     UserRole.CTO,
+    UserRole.LEAD,
   ]);
 }
 

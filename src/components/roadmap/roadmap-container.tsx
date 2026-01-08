@@ -7,9 +7,11 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import { Loader2, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 
 import { Card, CardContent } from '@/components/ui/card';
+import { PageLoader } from '@/components/ui/page-loader';
+import roadmapLottie from '@/assets/lotties/roadmap.json';
 import { RoadmapControls, type ViewMode } from './roadmap-controls';
 import { RoadmapHorizontal } from './roadmap-horizontal';
 import { RoadmapVertical } from './roadmap-vertical';
@@ -141,9 +143,10 @@ export function RoadmapContainer({
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
+      <PageLoader
+        lottieData={roadmapLottie}
+        text="Loading roadmap..."
+      />
     );
   }
 

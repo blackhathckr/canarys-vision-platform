@@ -7,13 +7,17 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Plus, Loader2, FileText, GitCompare } from 'lucide-react';
+import { Plus, GitCompare } from 'lucide-react';
 
 import { auth } from '@/lib/auth/auth-options';
+import { PageLoader } from '@/components/ui/page-loader';
+import { EmptyState } from '@/components/ui/empty-state';
+import reviewsLottie from '@/assets/lotties/reviews.json';
 import { prisma } from '@/lib/db/prisma';
 import { hasPermission } from '@/lib/auth/permissions';
 import { Button } from '@/components/ui/button';
 import { ReviewCard } from '@/components/review/review-card';
+import { ReviewFilters } from '@/components/review/review-filters';
 
 interface ReviewsPageProps {
   searchParams: Promise<{
@@ -89,15 +93,15 @@ async function ReviewsList({
 
   if (reviews.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center">
-        <FileText className="h-12 w-12 text-muted-foreground/50" />
-        <h3 className="mt-4 text-lg font-semibold">No reviews found</h3>
-        <p className="mt-2 text-sm text-muted-foreground max-w-sm">
-          {search
+      <EmptyState
+        lottieData={reviewsLottie}
+        title="No reviews found"
+        description={
+          search
             ? 'Try adjusting your search criteria.'
-            : 'Start tracking progress by creating your first review.'}
-        </p>
-      </div>
+            : 'Start tracking progress by creating your first review.'
+        }
+      />
     );
   }
 
@@ -148,9 +152,10 @@ async function ReviewsList({
 
 function ReviewsLoading() {
   return (
-    <div className="flex items-center justify-center py-12">
-      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-    </div>
+    <PageLoader
+      lottieData={reviewsLottie}
+      text="Loading reviews..."
+    />
   );
 }
 
@@ -203,46 +208,7 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-4">
-        <form className="flex flex-1 gap-4">
-          <select
-            name="visionId"
-            defaultValue={params.visionId || ''}
-            className="rounded-md border px-3 py-2 text-sm"
-          >
-            <option value="">All Visions</option>
-            {visions.map((vision) => (
-              <option key={vision.id} value={vision.id}>
-                {vision.title}
-              </option>
-            ))}
-          </select>
-
-          <select
-            name="status"
-            defaultValue={params.status || ''}
-            className="rounded-md border px-3 py-2 text-sm"
-          >
-            <option value="">All Statuses</option>
-            <option value="DRAFT">Draft</option>
-            <option value="IN_REVIEW">In Review</option>
-            <option value="APPROVED">Approved</option>
-            <option value="PUBLISHED">Published</option>
-          </select>
-
-          <input
-            type="text"
-            name="search"
-            placeholder="Search reviews..."
-            defaultValue={params.search || ''}
-            className="flex-1 rounded-md border px-3 py-2 text-sm"
-          />
-
-          <Button type="submit" variant="secondary">
-            Filter
-          </Button>
-        </form>
-      </div>
+      <ReviewFilters visions={visions} />
 
       {/* Reviews List */}
       <Suspense fallback={<ReviewsLoading />}>

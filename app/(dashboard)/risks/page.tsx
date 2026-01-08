@@ -8,6 +8,9 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { Plus, AlertTriangle } from 'lucide-react';
 import { auth } from '@/lib/auth/auth-options';
+import { PageLoader } from '@/components/ui/page-loader';
+import { EmptyState } from '@/components/ui/empty-state';
+import risksLottie from '@/assets/lotties/risks.json';
 import { prisma } from '@/lib/db/prisma';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -104,13 +107,11 @@ function RiskCard({ risk }: { risk: any }) {
 function RisksList({ risks }: { risks: any[] }) {
   if (risks.length === 0) {
     return (
-      <Card className="p-12 text-center">
-        <AlertTriangle className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-        <h3 className="text-lg font-semibold mb-2">No risks found</h3>
-        <p className="text-muted-foreground mb-4">
-          Get started by creating your first risk assessment.
-        </p>
-      </Card>
+      <EmptyState
+        lottieData={risksLottie}
+        title="No risks found"
+        description="Get started by creating your first risk assessment."
+      />
     );
   }
 
@@ -149,7 +150,7 @@ export default async function RisksPage() {
 
       {/* Risk Matrix */}
       {risks.length > 0 && (
-        <Suspense fallback={<div>Loading risk matrix...</div>}>
+        <Suspense fallback={<PageLoader lottieData={risksLottie} text="Loading risk matrix..." />}>
           <RiskMatrix risks={risks} />
         </Suspense>
       )}
@@ -157,7 +158,7 @@ export default async function RisksPage() {
       {/* Risks List */}
       <div>
         <h2 className="text-2xl font-semibold mb-4">All Risks</h2>
-        <Suspense fallback={<div>Loading risks...</div>}>
+        <Suspense fallback={<PageLoader lottieData={risksLottie} text="Loading risks..." />}>
           <RisksList risks={risks} />
         </Suspense>
       </div>

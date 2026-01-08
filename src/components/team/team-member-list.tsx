@@ -23,6 +23,9 @@ import {
   X,
 } from 'lucide-react';
 
+import { EmptyState } from '@/components/ui/empty-state';
+import teamsLottie from '@/assets/lotties/teams.json';
+
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -235,15 +238,11 @@ export function TeamMemberList({
 
   if (members.length === 0 && !canEdit) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center justify-center py-12">
-          <User className="h-12 w-12 text-muted-foreground/50" />
-          <h3 className="mt-4 text-lg font-semibold">No team members</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            This team doesn&apos;t have any members yet.
-          </p>
-        </CardContent>
-      </Card>
+      <EmptyState
+        lottieData={teamsLottie}
+        title="No team members"
+        description="This team doesn't have any members yet."
+      />
     );
   }
 

@@ -420,7 +420,7 @@ export function ReviewComparison({
                     </h4>
                     <div className="flex flex-wrap gap-2">
                       {comparison.metrics.featureChanges.newFeatures.map((title) => (
-                        <Badge key={title} variant="secondary" className="bg-green-100">
+                        <Badge key={title} variant="secondary">
                           {title}
                         </Badge>
                       ))}

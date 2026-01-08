@@ -311,7 +311,7 @@ async function RecentActivitySection() {
     <Card>
       <CardHeader>
         <CardTitle>Recent Activity</CardTitle>
-        <CardDescription>Latest updates across all areas (live data)</CardDescription>
+        <CardDescription>Latest updates across all areas</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="overflow-hidden rounded-lg border">

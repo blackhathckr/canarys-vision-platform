@@ -9,7 +9,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { formatDistanceToNow } from 'date-fns';
+import { format, formatDistanceToNow, startOfDay, endOfDay } from 'date-fns';
+import Lottie from 'lottie-react';
 import {
   Bell,
   Loader2,
@@ -24,8 +25,11 @@ import {
   Target,
   Activity,
   Info,
+  CalendarIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
+
+import notificationsLottie from '@/assets/lotties/notifications.json';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -39,7 +43,12 @@ import {
   SheetDescription,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { Separator } from '@/components/ui/separator';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 
 interface Notification {
   id: string;
@@ -82,12 +91,18 @@ export function NotificationCenter() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [isMarkingRead, setIsMarkingRead] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
-  // Fetch notifications
+  // Fetch notifications for selected date
   const fetchNotifications = useCallback(async () => {
     try {
       setIsLoading(true);
-      const response = await fetch('/api/notifications?limit=20');
+      const params = new URLSearchParams({
+        limit: '50',
+        dateFrom: startOfDay(selectedDate).toISOString(),
+        dateTo: endOfDay(selectedDate).toISOString(),
+      });
+      const response = await fetch(`/api/notifications?${params}`);
       if (!response.ok) throw new Error('Failed to fetch notifications');
       const data = await response.json();
       setNotifications(data.notifications);
@@ -97,7 +112,7 @@ export function NotificationCenter() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [selectedDate]);
 
   // Fetch unread count periodically
   const fetchUnreadCount = useCallback(async () => {
@@ -120,12 +135,12 @@ export function NotificationCenter() {
     return () => clearInterval(interval);
   }, [fetchUnreadCount]);
 
-  // Fetch full list when opening
+  // Fetch full list when opening or date changes
   useEffect(() => {
     if (isOpen) {
       fetchNotifications();
     }
-  }, [isOpen, fetchNotifications]);
+  }, [isOpen, fetchNotifications, selectedDate]);
 
   // Mark single notification as read
   const markAsRead = async (id: string) => {
@@ -247,19 +262,59 @@ export function NotificationCenter() {
               </Button>
             )}
           </div>
+
+          {/* Date Picker */}
+          <div className="pt-2">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full justify-start text-left font-normal"
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {format(selectedDate, 'EEEE, MMMM d, yyyy')}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={(date) => date && setSelectedDate(date)}
+                  disabled={(date) => date > new Date()}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
         </SheetHeader>
 
         {/* Notifications List */}
         <ScrollArea className="flex-1">
           {isLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            <div className="flex flex-col items-center justify-center py-12">
+              <Lottie
+                animationData={notificationsLottie}
+                loop
+                autoplay
+                className="w-32 h-32"
+              />
+              <p className="mt-2 text-sm text-muted-foreground animate-pulse">
+                Loading notifications...
+              </p>
             </div>
           ) : notifications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-              <Bell className="h-12 w-12 mb-4 opacity-50" />
-              <p className="font-medium">No notifications</p>
-              <p className="text-sm">You're all caught up!</p>
+            <div className="flex flex-col items-center justify-center py-12">
+              <Lottie
+                animationData={notificationsLottie}
+                loop
+                autoplay
+                className="w-32 h-32"
+              />
+              <p className="mt-2 font-medium">No notifications</p>
+              <p className="text-sm text-muted-foreground text-center px-4">
+                No notifications for {format(selectedDate, 'MMMM d, yyyy')}
+              </p>
             </div>
           ) : (
             <div className="divide-y">

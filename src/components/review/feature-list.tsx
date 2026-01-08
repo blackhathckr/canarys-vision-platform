@@ -20,6 +20,9 @@ import {
   Loader2,
 } from 'lucide-react';
 
+import { EmptyState } from '@/components/ui/empty-state';
+import reviewsLottie from '@/assets/lotties/reviews.json';
+
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -253,21 +256,19 @@ export function FeatureList({
 
       {/* Features List */}
       {features.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <CheckCircle2 className="h-12 w-12 text-muted-foreground/50" />
-            <h3 className="mt-4 text-lg font-semibold">No features yet</h3>
-            <p className="mt-2 text-sm text-muted-foreground text-center max-w-sm">
-              Add features to track what was developed or planned during this period.
-            </p>
-            {canModify && (
-              <Button className="mt-4" onClick={handleAdd}>
+        <EmptyState
+          lottieData={reviewsLottie}
+          title="No features yet"
+          description="Add features to track what was developed or planned during this period."
+          action={
+            canModify ? (
+              <Button onClick={handleAdd}>
                 <Plus className="mr-2 h-4 w-4" />
                 Add Feature
               </Button>
-            )}
-          </CardContent>
-        </Card>
+            ) : undefined
+          }
+        />
       ) : (
         <div className="space-y-3">
           {features.map((feature) => {

@@ -6,9 +6,12 @@
 
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { Users, Loader2, LayoutGrid, FolderTree } from 'lucide-react';
+import { LayoutGrid, FolderTree } from 'lucide-react';
 
 import { auth } from '@/lib/auth/auth-options';
+import { PageLoader } from '@/components/ui/page-loader';
+import { EmptyState } from '@/components/ui/empty-state';
+import teamsLottie from '@/assets/lotties/teams.json';
 import { prisma } from '@/lib/db/prisma';
 import { hasPermission } from '@/lib/auth/permissions';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -75,18 +78,12 @@ async function TeamsList({
 
   if (teams.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-        <Users className="h-12 w-12 text-muted-foreground/50" />
-        <h3 className="mt-4 text-lg font-semibold">No teams found</h3>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Get started by creating your first team.
-        </p>
-        {canCreate && (
-          <div className="mt-4">
-            <CreateTeamDialog />
-          </div>
-        )}
-      </div>
+      <EmptyState
+        lottieData={teamsLottie}
+        title="No teams found"
+        description="Get started by creating your first team."
+        action={canCreate ? <CreateTeamDialog /> : undefined}
+      />
     );
   }
 
@@ -130,9 +127,10 @@ async function TeamsList({
 
 function TeamsLoading() {
   return (
-    <div className="flex items-center justify-center py-12">
-      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-    </div>
+    <PageLoader
+      lottieData={teamsLottie}
+      text="Loading teams..."
+    />
   );
 }
 

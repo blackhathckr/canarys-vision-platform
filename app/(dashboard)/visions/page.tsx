@@ -8,9 +8,11 @@
 
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { Eye, Loader2 } from 'lucide-react';
 
 import { auth } from '@/lib/auth/auth-options';
+import { PageLoader } from '@/components/ui/page-loader';
+import { EmptyState } from '@/components/ui/empty-state';
+import visionsLottie from '@/assets/lotties/visions.json';
 import { prisma } from '@/lib/db/prisma';
 import { hasPermission } from '@/lib/auth/permissions';
 import { Button } from '@/components/ui/button';
@@ -108,20 +110,20 @@ async function VisionsList({
 
   if (visions.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-        <Eye className="h-12 w-12 text-muted-foreground/50" />
-        <h3 className="mt-4 text-lg font-semibold">No visions found</h3>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {params.search || params.status
+      <EmptyState
+        lottieData={visionsLottie}
+        title="No visions found"
+        description={
+          params.search || params.status
             ? 'Try adjusting your filters to find what you\'re looking for.'
-            : 'Get started by creating your first vision.'}
-        </p>
-        {canCreate && !params.search && !params.status && (
-          <div className="mt-4">
+            : 'Get started by creating your first vision.'
+        }
+        action={
+          canCreate && !params.search && !params.status ? (
             <CreateVisionDialog />
-          </div>
-        )}
-      </div>
+          ) : undefined
+        }
+      />
     );
   }
 
@@ -181,9 +183,10 @@ async function VisionsList({
 
 function VisionsLoading() {
   return (
-    <div className="flex items-center justify-center py-12">
-      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-    </div>
+    <PageLoader
+      lottieData={visionsLottie}
+      text="Loading visions..."
+    />
   );
 }
 

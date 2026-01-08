@@ -376,9 +376,9 @@ export function ReviewForm({
                   <FormItem>
                     <FormLabel>Milestone (Optional)</FormLabel>
                     <Select
-                      value={field.value || ''}
+                      value={field.value || '__none__'}
                       onValueChange={(value) =>
-                        field.onChange(value === '' ? null : value)
+                        field.onChange(value === '__none__' ? null : value)
                       }
                       disabled={isLoadingOptions || !watchedVisionId}
                     >
@@ -388,7 +388,7 @@ export function ReviewForm({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="">No milestone</SelectItem>
+                        <SelectItem value="__none__">No milestone</SelectItem>
                         {milestones.map((milestone) => (
                           <SelectItem key={milestone.id} value={milestone.id}>
                             {milestone.label} - {milestone.title}
@@ -409,9 +409,9 @@ export function ReviewForm({
                   <FormItem>
                     <FormLabel>Team (Optional)</FormLabel>
                     <Select
-                      value={field.value || ''}
+                      value={field.value || '__none__'}
                       onValueChange={(value) =>
-                        field.onChange(value === '' ? null : value)
+                        field.onChange(value === '__none__' ? null : value)
                       }
                       disabled={isLoadingOptions || !watchedVisionId}
                     >
@@ -421,7 +421,7 @@ export function ReviewForm({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="">No specific team</SelectItem>
+                        <SelectItem value="__none__">No specific team</SelectItem>
                         {teams.map((team) => (
                           <SelectItem key={team.id} value={team.id}>
                             {team.name}

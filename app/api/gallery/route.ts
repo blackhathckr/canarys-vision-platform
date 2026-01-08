@@ -68,9 +68,10 @@ export async function GET(request: NextRequest) {
           uploadedBy: {
             select: {
               id: true,
-              name: true,
+              firstName: true,
+              lastName: true,
               email: true,
-              image: true,
+              avatar: true,
             },
           },
           vision: {
@@ -137,9 +138,10 @@ export async function POST(request: NextRequest) {
         uploadedBy: {
           select: {
             id: true,
-            name: true,
+            firstName: true,
+            lastName: true,
             email: true,
-            image: true,
+            avatar: true,
           },
         },
         vision: {

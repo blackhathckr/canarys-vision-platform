@@ -18,8 +18,11 @@ import {
   TrendingDown,
   Minus,
   BarChart3,
-  Loader2,
 } from 'lucide-react';
+
+import { PageLoader } from '@/components/ui/page-loader';
+import { EmptyState } from '@/components/ui/empty-state';
+import teamsLottie from '@/assets/lotties/teams.json';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -85,9 +88,10 @@ export function TeamPerformance({ teamId }: TeamPerformanceProps) {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
+      <PageLoader
+        lottieData={teamsLottie}
+        text="Loading team performance..."
+      />
     );
   }
 
@@ -105,15 +109,11 @@ export function TeamPerformance({ teamId }: TeamPerformanceProps) {
 
   if (!data) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center justify-center py-12">
-          <BarChart3 className="h-12 w-12 text-muted-foreground/50" />
-          <h3 className="mt-4 text-lg font-semibold">No performance data</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Performance data will appear once activities are assigned.
-          </p>
-        </CardContent>
-      </Card>
+      <EmptyState
+        lottieData={teamsLottie}
+        title="No performance data"
+        description="Performance data will appear once activities are assigned."
+      />
     );
   }
 

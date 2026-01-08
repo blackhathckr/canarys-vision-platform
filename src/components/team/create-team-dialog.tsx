@@ -32,14 +32,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter,
 } from '@/components/ui/dialog';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { ScrollArea } from '@/components/ui/scroll-area';
 
 import {
   createTeamSchema,
@@ -180,16 +178,15 @@ export function CreateTeamDialog({ trigger, onSuccess }: CreateTeamDialogProps) 
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-lg max-h-[90vh] flex flex-col p-0">
-        <DialogHeader className="px-6 pt-6 pb-2">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
           <DialogTitle>Create New Team</DialogTitle>
           <DialogDescription>
             Create a new team to organize your workforce. Teams can be assigned to visions and have sub-teams.
           </DialogDescription>
         </DialogHeader>
 
-        <ScrollArea className="flex-1 px-6">
-          <form id="create-team-form" onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Team Name */}
             <div className="space-y-2">
               <Label htmlFor="name">Team Name *</Label>
@@ -313,27 +310,23 @@ export function CreateTeamDialog({ trigger, onSuccess }: CreateTeamDialogProps) 
                 Set a parent team to create a hierarchy (sub-team)
               </p>
             </div>
-          </form>
-        </ScrollArea>
 
-        <DialogFooter className="px-6 py-4 border-t">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setOpen(false)}
-            disabled={isLoading}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            form="create-team-form"
-            disabled={isLoading}
-          >
-            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Create Team
-          </Button>
-        </DialogFooter>
+          {/* Form Actions */}
+          <div className="flex justify-end gap-3 pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setOpen(false)}
+              disabled={isLoading}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isLoading}>
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Create Team
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );

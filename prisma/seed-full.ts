@@ -24,7 +24,7 @@ function randomDate(start: Date, end: Date): Date {
   return new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
 }
 
-function randomElement<T>(arr: T[]): T {
+function randomElement<T>(arr: readonly T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
@@ -81,10 +81,10 @@ async function main() {
 
   // Executive Users (as specified)
   const ceo = await prisma.user.upsert({
-    where: { email: 'ceo@canarys.com' },
+    where: { email: 'ceo@ecanarys.com' },
     update: { firstName: 'Sheshadri', lastName: 'Y S' },
     create: {
-      email: 'ceo@canarys.com',
+      email: 'ceo@ecanarys.com',
       password,
       firstName: 'Sheshadri',
       lastName: 'Y S',
@@ -94,11 +94,25 @@ async function main() {
     },
   });
 
+  const neeraj = await prisma.user.upsert({
+    where: { email: 'neeraj.v@ecanarys.com' },
+    update: { firstName: 'Neeraj', lastName: 'V', role: UserRole.LEAD },
+    create: {
+      email: 'neeraj.v@ecanarys.com',
+      password,
+      firstName: 'Neeraj',
+      lastName: 'V',
+      role: UserRole.LEAD,
+      isActive: true,
+      lastLogin: randomDate(new Date('2024-01-01'), new Date()),
+    },
+  });
+
   const coo = await prisma.user.upsert({
-    where: { email: 'coo@canarys.com' },
+    where: { email: 'coo@ecanarys.com' },
     update: { firstName: 'Lakshmi', lastName: 'Narayana' },
     create: {
-      email: 'coo@canarys.com',
+      email: 'coo@ecanarys.com',
       password,
       firstName: 'Lakshmi',
       lastName: 'Narayana',
@@ -109,10 +123,10 @@ async function main() {
   });
 
   const cio = await prisma.user.upsert({
-    where: { email: 'cio@canarys.com' },
+    where: { email: 'cio@ecanarys.com' },
     update: { firstName: 'Raghu', lastName: 'Pavan' },
     create: {
-      email: 'cio@canarys.com',
+      email: 'cio@ecanarys.com',
       password,
       firstName: 'Raghu',
       lastName: 'Pavan',
@@ -123,10 +137,10 @@ async function main() {
   });
 
   const cto = await prisma.user.upsert({
-    where: { email: 'cto@canarys.com' },
+    where: { email: 'cto@ecanarys.com' },
     update: { firstName: 'Mahesha', lastName: 'Pandit' },
     create: {
-      email: 'cto@canarys.com',
+      email: 'cto@ecanarys.com',
       password,
       firstName: 'Mahesha',
       lastName: 'Pandit',
@@ -138,12 +152,12 @@ async function main() {
 
   // Team Leads
   const teamLeadNames = [
-    { firstName: 'Arun', lastName: 'Kumar', email: 'arun.kumar@canarys.com' },
-    { firstName: 'Kavitha', lastName: 'Reddy', email: 'kavitha.reddy@canarys.com' },
-    { firstName: 'Suresh', lastName: 'Nair', email: 'suresh.nair@canarys.com' },
-    { firstName: 'Deepa', lastName: 'Sharma', email: 'deepa.sharma@canarys.com' },
-    { firstName: 'Rajesh', lastName: 'Iyer', email: 'rajesh.iyer@canarys.com' },
-    { firstName: 'Anitha', lastName: 'Murthy', email: 'anitha.murthy@canarys.com' },
+    { firstName: 'Arun', lastName: 'Kumar', email: 'arun.kumar@ecanarys.com' },
+    { firstName: 'Kavitha', lastName: 'Reddy', email: 'kavitha.reddy@ecanarys.com' },
+    { firstName: 'Suresh', lastName: 'Nair', email: 'suresh.nair@ecanarys.com' },
+    { firstName: 'Deepa', lastName: 'Sharma', email: 'deepa.sharma@ecanarys.com' },
+    { firstName: 'Rajesh', lastName: 'Iyer', email: 'rajesh.iyer@ecanarys.com' },
+    { firstName: 'Anitha', lastName: 'Murthy', email: 'anitha.murthy@ecanarys.com' },
   ];
 
   const teamLeads = [];
@@ -164,31 +178,50 @@ async function main() {
     teamLeads.push(user);
   }
 
-  // Regular Members
-  const memberEmails = [
-    'priya.sharma@canarys.com', 'rahul.verma@canarys.com', 'sneha.patel@canarys.com',
-    'amit.gupta@canarys.com', 'pooja.singh@canarys.com', 'vikram.reddy@canarys.com',
-    'meera.nair@canarys.com', 'karthik.rao@canarys.com', 'divya.iyer@canarys.com',
-    'sanjay.murthy@canarys.com', 'riya.shetty@canarys.com', 'venkat.hegde@canarys.com',
-    'ananya.desai@canarys.com', 'harish.joshi@canarys.com', 'kavya.kulkarni@canarys.com',
-    'mohan.patil@canarys.com', 'ishita.jadhav@canarys.com', 'balaji.pawar@canarys.com',
-    'navya.shinde@canarys.com', 'satish.agarwal@canarys.com', 'kiara.bansal@canarys.com',
-    'ganesh.goel@canarys.com', 'sara.jain@canarys.com', 'prasad.mittal@canarys.com',
-    'nisha.rastogi@canarys.com', 'gopal.saxena@canarys.com', 'anvi.bhatt@canarys.com',
-    'shyam.pandey@canarys.com', 'diya.dubey@canarys.com', 'murali.tiwari@canarys.com',
+  // Regular Members - name derived from email for consistency
+  const memberData = [
+    { firstName: 'Priya', lastName: 'Sharma', email: 'priya.sharma@ecanarys.com' },
+    { firstName: 'Rahul', lastName: 'Verma', email: 'rahul.verma@ecanarys.com' },
+    { firstName: 'Sneha', lastName: 'Patel', email: 'sneha.patel@ecanarys.com' },
+    { firstName: 'Amit', lastName: 'Gupta', email: 'amit.gupta@ecanarys.com' },
+    { firstName: 'Pooja', lastName: 'Singh', email: 'pooja.singh@ecanarys.com' },
+    { firstName: 'Vikram', lastName: 'Reddy', email: 'vikram.reddy@ecanarys.com' },
+    { firstName: 'Meera', lastName: 'Nair', email: 'meera.nair@ecanarys.com' },
+    { firstName: 'Karthik', lastName: 'Rao', email: 'karthik.rao@ecanarys.com' },
+    { firstName: 'Divya', lastName: 'Iyer', email: 'divya.iyer@ecanarys.com' },
+    { firstName: 'Sanjay', lastName: 'Murthy', email: 'sanjay.murthy@ecanarys.com' },
+    { firstName: 'Riya', lastName: 'Shetty', email: 'riya.shetty@ecanarys.com' },
+    { firstName: 'Venkat', lastName: 'Hegde', email: 'venkat.hegde@ecanarys.com' },
+    { firstName: 'Ananya', lastName: 'Desai', email: 'ananya.desai@ecanarys.com' },
+    { firstName: 'Harish', lastName: 'Joshi', email: 'harish.joshi@ecanarys.com' },
+    { firstName: 'Kavya', lastName: 'Kulkarni', email: 'kavya.kulkarni@ecanarys.com' },
+    { firstName: 'Mohan', lastName: 'Patil', email: 'mohan.patil@ecanarys.com' },
+    { firstName: 'Ishita', lastName: 'Jadhav', email: 'ishita.jadhav@ecanarys.com' },
+    { firstName: 'Balaji', lastName: 'Pawar', email: 'balaji.pawar@ecanarys.com' },
+    { firstName: 'Navya', lastName: 'Shinde', email: 'navya.shinde@ecanarys.com' },
+    { firstName: 'Satish', lastName: 'Agarwal', email: 'satish.agarwal@ecanarys.com' },
+    { firstName: 'Kiara', lastName: 'Bansal', email: 'kiara.bansal@ecanarys.com' },
+    { firstName: 'Ganesh', lastName: 'Goel', email: 'ganesh.goel@ecanarys.com' },
+    { firstName: 'Sara', lastName: 'Jain', email: 'sara.jain@ecanarys.com' },
+    { firstName: 'Prasad', lastName: 'Mittal', email: 'prasad.mittal@ecanarys.com' },
+    { firstName: 'Nisha', lastName: 'Rastogi', email: 'nisha.rastogi@ecanarys.com' },
+    { firstName: 'Gopal', lastName: 'Saxena', email: 'gopal.saxena@ecanarys.com' },
+    { firstName: 'Anvi', lastName: 'Bhatt', email: 'anvi.bhatt@ecanarys.com' },
+    { firstName: 'Shyam', lastName: 'Pandey', email: 'shyam.pandey@ecanarys.com' },
+    { firstName: 'Diya', lastName: 'Dubey', email: 'diya.dubey@ecanarys.com' },
+    { firstName: 'Murali', lastName: 'Tiwari', email: 'murali.tiwari@ecanarys.com' },
   ];
 
   const members = [];
-  for (const email of memberEmails) {
-    const name = generateIndianName();
+  for (const member of memberData) {
     const user = await prisma.user.upsert({
-      where: { email },
+      where: { email: member.email },
       update: {},
       create: {
-        email,
+        email: member.email,
         password,
-        firstName: name.firstName,
-        lastName: name.lastName,
+        firstName: member.firstName,
+        lastName: member.lastName,
         role: UserRole.MEMBER,
         isActive: Math.random() > 0.1, // 90% active
         lastLogin: randomDate(new Date('2023-06-01'), new Date()),
@@ -197,23 +230,25 @@ async function main() {
     members.push(user);
   }
 
-  // Viewers
-  const viewerEmails = [
-    'viewer1@canarys.com', 'viewer2@canarys.com', 'viewer3@canarys.com',
-    'stakeholder@canarys.com', 'investor@canarys.com',
+  // Viewers - name derived from email for consistency
+  const viewerData = [
+    { firstName: 'Viewer', lastName: 'One', email: 'viewer1@ecanarys.com' },
+    { firstName: 'Viewer', lastName: 'Two', email: 'viewer2@ecanarys.com' },
+    { firstName: 'Viewer', lastName: 'Three', email: 'viewer3@ecanarys.com' },
+    { firstName: 'Stakeholder', lastName: 'User', email: 'stakeholder@ecanarys.com' },
+    { firstName: 'Investor', lastName: 'User', email: 'investor@ecanarys.com' },
   ];
 
   const viewers = [];
-  for (const email of viewerEmails) {
-    const name = generateIndianName();
+  for (const viewer of viewerData) {
     const user = await prisma.user.upsert({
-      where: { email },
+      where: { email: viewer.email },
       update: {},
       create: {
-        email,
+        email: viewer.email,
         password,
-        firstName: name.firstName,
-        lastName: name.lastName,
+        firstName: viewer.firstName,
+        lastName: viewer.lastName,
         role: UserRole.VIEWER,
         isActive: true,
         lastLogin: randomDate(new Date('2024-01-01'), new Date()),
@@ -222,7 +257,7 @@ async function main() {
     viewers.push(user);
   }
 
-  const allUsers = [ceo, coo, cio, cto, ...teamLeads, ...members, ...viewers];
+  const allUsers = [ceo, neeraj, coo, cio, cto, ...teamLeads, ...members, ...viewers];
   console.log(` Created ${allUsers.length} users`);
 
   // ============================================================================
@@ -905,7 +940,7 @@ async function main() {
         action,
         entityType: randomElement(entityTypes),
         entityId: `entity-${randomInt(1, 1000)}`,
-        changes: action === 'UPDATE' ? { before: { status: 'OLD' }, after: { status: 'NEW' } } : null,
+        changes: action === 'UPDATE' ? { before: { status: 'OLD' }, after: { status: 'NEW' } } : undefined,
         createdAt: randomDate(new Date('2023-01-01'), new Date()),
       },
     });
@@ -935,7 +970,7 @@ async function main() {
   console.log(`Audit Logs:     ${auditCount}`);
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   console.log('\n Default password for all users: password123');
-  console.log(' Executive logins: ceo@canarys.com, coo@canarys.com, cio@canarys.com, cto@canarys.com');
+  console.log(' Executive logins: ceo@ecanarys.com, coo@ecanarys.com, cio@ecanarys.com, cto@ecanarys.com');
   console.log('\n✨ Full database seeding completed successfully!\n');
 }
 

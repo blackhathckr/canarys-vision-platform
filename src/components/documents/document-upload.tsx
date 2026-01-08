@@ -48,7 +48,7 @@ export function DocumentUpload({
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [selectedVisionId, setSelectedVisionId] = useState(initialVisionId || '');
+  const [selectedVisionId, setSelectedVisionId] = useState(initialVisionId || 'none');
   const [category, setCategory] = useState<DocumentCategory | ''>('');
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
@@ -145,7 +145,7 @@ export function DocumentUpload({
         azureBlobUrl: uploadData.url,
         category: category || null,
         tags,
-        visionId: selectedVisionId || null,
+        visionId: selectedVisionId === 'none' ? null : selectedVisionId,
         reviewId: reviewId || null,
         activityId: activityId || null,
       };
@@ -296,7 +296,7 @@ export function DocumentUpload({
                 <SelectValue placeholder="Attach to a vision (optional)" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">No vision</SelectItem>
+                <SelectItem value="none">No vision</SelectItem>
                 {visions.map((vision) => (
                   <SelectItem key={vision.id} value={vision.id}>
                     {vision.title}

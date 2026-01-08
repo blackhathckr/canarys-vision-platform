@@ -2,9 +2,11 @@
 
 import Link from 'next/link'
 import { motion } from 'framer-motion'
+import Lottie from 'lottie-react'
 import { ArrowRight, Play, Sparkles, Target, Users, BarChart3 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { staggerContainer, staggerItem } from '../animations/scroll-animations'
+import heroLottie from '@/assets/lotties/challenges.json'
 
 export function HeroSection() {
   return (
@@ -119,9 +121,9 @@ export function HeroSection() {
               className="mt-12 grid grid-cols-3 gap-6 border-t border-border pt-8 lg:max-w-lg"
             >
               {[
-                { icon: Users, value: '500+', label: 'Active Teams' },
-                { icon: Target, value: '10K+', label: 'Visions Tracked' },
-                { icon: BarChart3, value: '95%', label: 'Goal Completion' },
+                { icon: Users, value: '', label: 'Active Teams' },
+                { icon: Target, value: '', label: 'Visions Tracked' },
+                { icon: BarChart3, value: '', label: 'Goal Completion' },
               ].map((stat, index) => (
                 <div key={index} className="text-center lg:text-left">
                   <stat.icon className="mx-auto mb-2 size-5 text-primary lg:mx-0" />
@@ -139,82 +141,20 @@ export function HeroSection() {
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="relative"
+            className="relative flex items-center justify-center"
           >
-            {/* Dashboard Preview */}
-            <div className="relative mx-auto max-w-lg">
-              {/* Main Card */}
-              <motion.div
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                className="rounded-2xl border border-border bg-card p-6 shadow-2xl"
-              >
-                <div className="mb-4 flex items-center justify-between">
-                  <div>
-                    <h3 className="font-semibold">Vision Progress</h3>
-                    <p className="text-sm text-muted-foreground">Q4 2024 Goals</p>
-                  </div>
-                  <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
-                    <Target className="size-5 text-primary" />
-                  </div>
-                </div>
-                <div className="space-y-3">
-                  {[
-                    { label: 'Revenue Growth', progress: 85, color: 'bg-green-500' },
-                    { label: 'Team Expansion', progress: 70, color: 'bg-blue-500' },
-                    { label: 'Product Launch', progress: 95, color: 'bg-purple-500' },
-                  ].map((item, i) => (
-                    <div key={i}>
-                      <div className="mb-1 flex justify-between text-sm">
-                        <span>{item.label}</span>
-                        <span className="font-medium">{item.progress}%</span>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-muted">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${item.progress}%` }}
-                          transition={{ duration: 1, delay: 0.5 + i * 0.2 }}
-                          className={`h-full rounded-full ${item.color}`}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-
-              {/* Floating Cards */}
-              <motion.div
-                animate={{ y: [0, 10, 0], rotate: [-2, 2, -2] }}
-                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute -right-8 -top-4 rounded-xl border border-border bg-card p-4 shadow-lg"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex size-8 items-center justify-center rounded-full bg-green-500/10">
-                    <BarChart3 className="size-4 text-green-500" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">This Week</p>
-                    <p className="font-semibold text-green-500">+24%</p>
-                  </div>
-                </div>
-              </motion.div>
-
-              <motion.div
-                animate={{ y: [0, -8, 0], rotate: [2, -2, 2] }}
-                transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
-                className="absolute -bottom-4 -left-8 rounded-xl border border-border bg-card p-4 shadow-lg"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex size-8 items-center justify-center rounded-full bg-primary/10">
-                    <Users className="size-4 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Team Members</p>
-                    <p className="font-semibold">12 Active</p>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
+            <motion.div
+              animate={{ y: [0, -15, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+              className="w-full max-w-xl"
+            >
+              <Lottie
+                animationData={heroLottie}
+                loop
+                autoplay
+                className="w-full h-auto"
+              />
+            </motion.div>
           </motion.div>
         </div>
       </div>

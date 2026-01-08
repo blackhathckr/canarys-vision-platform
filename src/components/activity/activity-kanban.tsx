@@ -22,6 +22,9 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 
+import { PageLoader } from '@/components/ui/page-loader';
+import activitiesLottie from '@/assets/lotties/activities.json';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -153,9 +156,10 @@ export function ActivityKanban({
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
+      <PageLoader
+        lottieData={activitiesLottie}
+        text="Loading activities..."
+      />
     );
   }
 

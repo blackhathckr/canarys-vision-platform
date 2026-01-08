@@ -13,6 +13,7 @@ export enum UserRole {
   COO = 'COO',
   CIO = 'CIO',
   CTO = 'CTO',
+  LEAD = 'LEAD',
   TEAM_LEAD = 'TEAM_LEAD',
   MEMBER = 'MEMBER',
   VIEWER = 'VIEWER',
@@ -48,6 +49,11 @@ export const ROLE_INFO: Record<
     label: 'CTO',
     description: 'Chief Technology Officer - Technology access',
     color: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+  },
+  [UserRole.LEAD]: {
+    label: 'Lead',
+    description: 'Lead - Full system access',
+    color: 'bg-amber-100 text-amber-800 border-amber-200',
   },
   [UserRole.TEAM_LEAD]: {
     label: 'Team Lead',
@@ -95,6 +101,7 @@ export const EXECUTIVE_ROLES: UserRole[] = [
   UserRole.COO,
   UserRole.CIO,
   UserRole.CTO,
+  UserRole.LEAD,
 ];
 
 /**

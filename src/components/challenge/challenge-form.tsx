@@ -293,9 +293,9 @@ export function ChallengeForm({
                     <FormItem>
                       <FormLabel>Vision (Optional)</FormLabel>
                       <Select
-                        value={field.value || ''}
+                        value={field.value || '__none__'}
                         onValueChange={(value) =>
-                          field.onChange(value === '' ? null : value)
+                          field.onChange(value === '__none__' ? null : value)
                         }
                       >
                         <FormControl>
@@ -304,7 +304,7 @@ export function ChallengeForm({
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="">No specific vision</SelectItem>
+                          <SelectItem value="__none__">No specific vision</SelectItem>
                           {visions.map((vision) => (
                             <SelectItem key={vision.id} value={vision.id}>
                               {vision.title}
@@ -327,9 +327,9 @@ export function ChallengeForm({
                     <FormItem>
                       <FormLabel>Review (Optional)</FormLabel>
                       <Select
-                        value={field.value || ''}
+                        value={field.value || '__none__'}
                         onValueChange={(value) =>
-                          field.onChange(value === '' ? null : value)
+                          field.onChange(value === '__none__' ? null : value)
                         }
                       >
                         <FormControl>
@@ -338,7 +338,7 @@ export function ChallengeForm({
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="">No specific review</SelectItem>
+                          <SelectItem value="__none__">No specific review</SelectItem>
                           {reviews.map((review) => (
                             <SelectItem key={review.id} value={review.id}>
                               {review.period} - {review.title}
@@ -427,9 +427,9 @@ export function ChallengeForm({
                       <FormItem>
                         <FormLabel>Assigned To</FormLabel>
                         <Select
-                          value={field.value || ''}
+                          value={field.value || '__none__'}
                           onValueChange={(value) =>
-                            field.onChange(value === '' ? null : value)
+                            field.onChange(value === '__none__' ? null : value)
                           }
                         >
                           <FormControl>
@@ -438,7 +438,7 @@ export function ChallengeForm({
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="">Unassigned</SelectItem>
+                            <SelectItem value="__none__">Unassigned</SelectItem>
                             {users.map((user) => (
                               <SelectItem key={user.id} value={user.id}>
                                 {user.firstName} {user.lastName}

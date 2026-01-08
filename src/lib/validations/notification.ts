@@ -39,6 +39,8 @@ export const createNotificationSchema = z.object({
 export const notificationQuerySchema = z.object({
   unreadOnly: z.coerce.boolean().optional().default(false),
   type: notificationTypeSchema.nullable().optional().transform(val => val ?? undefined),
+  dateFrom: z.string().nullable().optional().transform(val => val ? new Date(val) : undefined),
+  dateTo: z.string().nullable().optional().transform(val => val ? new Date(val) : undefined),
   page: z.coerce.number().optional().default(1),
   limit: z.coerce.number().optional().default(20),
 });

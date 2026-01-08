@@ -8,7 +8,7 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { Plus, Image as ImageIcon, Loader2, Filter } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { auth } from '@/lib/auth/auth-options';
 import { prisma } from '@/lib/db/prisma';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,25 @@ import { Badge } from '@/components/ui/badge';
 import { hasPermission } from '@/lib/auth/permissions';
 import { GalleryFilters } from '@/components/gallery/gallery-filters';
 import { galleryCategoryLabels } from '@/lib/validations/document';
+import { PageLoader } from '@/components/ui/page-loader';
+import { EmptyState } from '@/components/ui/empty-state';
+import galleryLottie from '@/assets/lotties/gallery.json';
+
+/**
+ * Convert Azure Blob URL to proxy URL
+ */
+function getProxyImageUrl(azureBlobUrl: string): string {
+  try {
+    const url = new URL(azureBlobUrl);
+    // Extract path after container name (e.g., /vision-platform/gallery/image.jpg -> gallery/image.jpg)
+    const pathParts = url.pathname.split('/').filter(Boolean);
+    // Remove container name (first part)
+    const blobPath = pathParts.slice(1).join('/');
+    return `/api/images/${blobPath}`;
+  } catch {
+    return azureBlobUrl;
+  }
+}
 
 interface GalleryPageProps {
   searchParams: Promise<{
@@ -88,12 +107,13 @@ function GalleryItemCard({ item }: { item: {
   vision: { id: string; title: string } | null;
 } }) {
   const categoryLabel = item.category ? galleryCategoryLabels[item.category] : null;
+  const imageUrl = getProxyImageUrl(item.azureBlobUrl);
 
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow group">
       <div className="aspect-video relative bg-muted">
         <img
-          src={item.azureBlobUrl}
+          src={imageUrl}
           alt={item.title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
         />
@@ -171,15 +191,15 @@ async function GalleryContent({ searchParams }: GalleryPageProps) {
 
       {/* Gallery Grid */}
       {items.length === 0 ? (
-        <Card className="p-12 text-center">
-          <ImageIcon className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-          <h3 className="text-lg font-semibold mb-2">No images found</h3>
-          <p className="text-muted-foreground mb-4">
-            {params.visionId || params.category || params.search
+        <EmptyState
+          lottieData={galleryLottie}
+          title="No images found"
+          description={
+            params.visionId || params.category || params.search
               ? 'Try adjusting your filters.'
-              : 'Upload your first image to get started.'}
-          </p>
-        </Card>
+              : 'Upload your first image to get started.'
+          }
+        />
       ) : (
         <>
           <div className="flex items-center justify-between">
@@ -200,9 +220,10 @@ async function GalleryContent({ searchParams }: GalleryPageProps) {
 
 function GalleryLoading() {
   return (
-    <div className="flex items-center justify-center py-12">
-      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-    </div>
+    <PageLoader
+      lottieData={galleryLottie}
+      text="Loading gallery..."
+    />
   );
 }
 

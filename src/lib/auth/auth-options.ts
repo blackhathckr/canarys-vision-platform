@@ -66,7 +66,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         email: {
           label: 'Email',
           type: 'email',
-          placeholder: 'your-email@example.com',
+          placeholder: 'name@ecanarys.com',
         },
         password: {
           label: 'Password',

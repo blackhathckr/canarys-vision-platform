@@ -7,15 +7,17 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Plus, Loader2, AlertTriangle, LayoutGrid, List } from 'lucide-react';
+import { Plus, LayoutGrid, List } from 'lucide-react';
 
 import { auth } from '@/lib/auth/auth-options';
+import { PageLoader } from '@/components/ui/page-loader';
+import challengesLottie from '@/assets/lotties/challenges.json';
 import { prisma } from '@/lib/db/prisma';
 import { hasPermission } from '@/lib/auth/permissions';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ChallengeList, ChallengeStats } from '@/components/challenge/challenge-list';
 import { ChallengeBoardWithState } from '@/components/challenge/challenge-board';
+import { ChallengeFilters } from '@/components/challenge/challenge-filters';
 
 interface ChallengesPageProps {
   searchParams: Promise<{
@@ -160,9 +162,10 @@ async function ChallengesContent({
 
 function ChallengesLoading() {
   return (
-    <div className="flex items-center justify-center py-12">
-      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-    </div>
+    <PageLoader
+      lottieData={challengesLottie}
+      text="Loading challenges..."
+    />
   );
 }
 
@@ -214,59 +217,7 @@ export default async function ChallengesPage({
       {/* View Toggle & Filters */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         {/* Filters */}
-        <form className="flex flex-wrap items-center gap-4">
-          <select
-            name="visionId"
-            defaultValue={params.visionId || ''}
-            className="rounded-md border px-3 py-2 text-sm"
-          >
-            <option value="">All Visions</option>
-            {visions.map((vision) => (
-              <option key={vision.id} value={vision.id}>
-                {vision.title}
-              </option>
-            ))}
-          </select>
-
-          <select
-            name="status"
-            defaultValue={params.status || ''}
-            className="rounded-md border px-3 py-2 text-sm"
-          >
-            <option value="">All Statuses</option>
-            <option value="OPEN">Open</option>
-            <option value="IN_PROGRESS">In Progress</option>
-            <option value="RESOLVED">Resolved</option>
-            <option value="CLOSED">Closed</option>
-            <option value="DEFERRED">Deferred</option>
-          </select>
-
-          <select
-            name="severity"
-            defaultValue={params.severity || ''}
-            className="rounded-md border px-3 py-2 text-sm"
-          >
-            <option value="">All Severities</option>
-            <option value="CRITICAL">Critical</option>
-            <option value="HIGH">High</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="LOW">Low</option>
-          </select>
-
-          <input
-            type="text"
-            name="search"
-            placeholder="Search challenges..."
-            defaultValue={params.search || ''}
-            className="rounded-md border px-3 py-2 text-sm min-w-[200px]"
-          />
-
-          <input type="hidden" name="view" value={view} />
-
-          <Button type="submit" variant="secondary">
-            Filter
-          </Button>
-        </form>
+        <ChallengeFilters visions={visions} currentView={view} />
 
         {/* View Toggle */}
         <div className="flex items-center gap-2">

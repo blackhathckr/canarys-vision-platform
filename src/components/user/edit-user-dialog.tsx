@@ -29,7 +29,7 @@ import {
 import { IconLoader2 } from '@tabler/icons-react';
 import { UserRole, getRoleLabel } from '@/lib/constants/roles';
 
-const ROLES: UserRole[] = ['CEO', 'COO', 'CIO', 'CTO', 'TEAM_LEAD', 'MEMBER', 'VIEWER'];
+const ROLES: UserRole[] = ['CEO', 'COO', 'CIO', 'CTO', 'LEAD', 'TEAM_LEAD', 'MEMBER', 'VIEWER'];
 
 interface User {
   id: string;

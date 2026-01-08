@@ -16,7 +16,7 @@ const publicRoutes = ['/', '/login', '/register', '/forgot-password', '/reset-pa
 const executiveRoutes = ['/users'];
 
 // Executive roles
-const executiveRoles = ['CEO', 'COO', 'CIO', 'CTO'];
+const executiveRoles = ['CEO', 'COO', 'CIO', 'CTO', 'LEAD'];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

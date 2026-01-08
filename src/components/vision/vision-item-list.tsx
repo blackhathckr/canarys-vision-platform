@@ -21,6 +21,9 @@ import {
   Loader2,
 } from 'lucide-react';
 
+import { EmptyState } from '@/components/ui/empty-state';
+import visionsLottie from '@/assets/lotties/visions.json';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -182,75 +185,72 @@ export function VisionItemList({
 
   if (items.length === 0) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center justify-center py-12">
-          <div className="rounded-full bg-muted p-4">
-            <Activity className="h-8 w-8 text-muted-foreground" />
-          </div>
-          <h3 className="mt-4 text-lg font-semibold">No vision items yet</h3>
-          <p className="mt-2 text-sm text-muted-foreground text-center max-w-sm">
-            Vision items help break down your vision into manageable goals.
-            Each item can have its own activities and progress tracking.
-          </p>
-          {canEdit && (
-            <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-              <DialogTrigger asChild>
-                <Button className="mt-4">
-                  <Plus className="mr-2 h-4 w-4" />
-                  Add Vision Item
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Add Vision Item</DialogTitle>
-                  <DialogDescription>
-                    Create a new item to track as part of this vision.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="new-title">Title</Label>
-                    <Input
-                      id="new-title"
-                      placeholder="e.g., Modernize Infrastructure"
-                      value={newItem.title}
-                      onChange={(e) =>
-                        setNewItem({ ...newItem, title: e.target.value })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="new-description">Description</Label>
-                    <Textarea
-                      id="new-description"
-                      placeholder="Describe this vision item..."
-                      value={newItem.description}
-                      onChange={(e) =>
-                        setNewItem({ ...newItem, description: e.target.value })
-                      }
-                    />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button
-                    variant="outline"
-                    onClick={() => setShowCreateDialog(false)}
-                    disabled={isCreating}
-                  >
-                    Cancel
+      <>
+        <EmptyState
+          lottieData={visionsLottie}
+          title="No vision items yet"
+          description="Vision items help break down your vision into manageable goals. Each item can have its own activities and progress tracking."
+          action={
+            canEdit ? (
+              <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+                <DialogTrigger asChild>
+                  <Button>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Vision Item
                   </Button>
-                  <Button onClick={handleCreate} disabled={isCreating}>
-                    {isCreating && (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    )}
-                    Create Item
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          )}
-        </CardContent>
-      </Card>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add Vision Item</DialogTitle>
+                    <DialogDescription>
+                      Create a new item to track as part of this vision.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="new-title">Title</Label>
+                      <Input
+                        id="new-title"
+                        placeholder="e.g., Modernize Infrastructure"
+                        value={newItem.title}
+                        onChange={(e) =>
+                          setNewItem({ ...newItem, title: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="new-description">Description</Label>
+                      <Textarea
+                        id="new-description"
+                        placeholder="Describe this vision item..."
+                        value={newItem.description}
+                        onChange={(e) =>
+                          setNewItem({ ...newItem, description: e.target.value })
+                        }
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowCreateDialog(false)}
+                      disabled={isCreating}
+                    >
+                      Cancel
+                    </Button>
+                    <Button onClick={handleCreate} disabled={isCreating}>
+                      {isCreating && (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      )}
+                      Create Item
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            ) : undefined
+          }
+        />
+      </>
     );
   }
 

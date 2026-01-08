@@ -5,15 +5,16 @@
  */
 
 import { Suspense } from 'react';
-import Link from 'next/link';
-import { Plus, Loader2, LayoutGrid, Kanban } from 'lucide-react';
+import { LayoutGrid, Kanban } from 'lucide-react';
 
 import { auth } from '@/lib/auth/auth-options';
+import { PageLoader } from '@/components/ui/page-loader';
+import activitiesLottie from '@/assets/lotties/activities.json';
 import { hasPermission } from '@/lib/auth/permissions';
-import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ActivityList } from '@/components/activity/activity-list';
 import { ActivityKanban } from '@/components/activity/activity-kanban';
+import { CreateActivityDialog } from '@/components/activity/create-activity-dialog';
 
 interface ActivitiesPageProps {
   searchParams: Promise<{
@@ -53,14 +54,7 @@ async function ActivitiesContent({
           </TabsTrigger>
         </TabsList>
 
-        {canCreate && (
-          <Button asChild>
-            <Link href="/activities/new">
-              <Plus className="mr-2 h-4 w-4" />
-              New Activity
-            </Link>
-          </Button>
-        )}
+        {canCreate && <CreateActivityDialog />}
       </div>
 
       <TabsContent value="list" className="mt-0">
@@ -85,9 +79,10 @@ async function ActivitiesContent({
 
 function ActivitiesLoading() {
   return (
-    <div className="flex items-center justify-center py-12">
-      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-    </div>
+    <PageLoader
+      lottieData={activitiesLottie}
+      text="Loading activities..."
+    />
   );
 }
 

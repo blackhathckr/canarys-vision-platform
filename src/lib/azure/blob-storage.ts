@@ -5,7 +5,7 @@
  * Provides utilities for managing documents and gallery items.
  */
 
-import { BlobServiceClient, ContainerClient } from '@azure/storage-blob';
+import { BlobServiceClient, ContainerClient, StorageSharedKeyCredential } from '@azure/storage-blob';
 
 /**
  * Configuration for Azure Blob Storage
@@ -19,13 +19,32 @@ const config = {
 
 /**
  * Get Blob Service Client instance
+ * Supports both connection string and account name/key authentication
  */
 function getBlobServiceClient(): BlobServiceClient {
-  if (!config.connectionString) {
-    throw new Error('Azure Storage connection string is not configured');
+  // Try using account name and key first (most reliable)
+  if (config.accountName && config.accountKey) {
+    const sharedKeyCredential = new StorageSharedKeyCredential(
+      config.accountName,
+      config.accountKey
+    );
+    return new BlobServiceClient(
+      `https://${config.accountName}.blob.core.windows.net`,
+      sharedKeyCredential
+    );
   }
 
-  return BlobServiceClient.fromConnectionString(config.connectionString);
+  // Fallback to connection string if it looks like a proper connection string
+  if (config.connectionString && config.connectionString.includes('AccountName=')) {
+    return BlobServiceClient.fromConnectionString(config.connectionString);
+  }
+
+  // If connection string is a SAS URL, use it directly
+  if (config.connectionString && config.connectionString.startsWith('https://')) {
+    return new BlobServiceClient(config.connectionString);
+  }
+
+  throw new Error('Azure Storage credentials are not properly configured. Please provide either account name/key or a valid connection string.');
 }
 
 /**

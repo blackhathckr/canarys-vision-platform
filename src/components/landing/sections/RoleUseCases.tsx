@@ -167,7 +167,7 @@ export function RoleUseCases() {
           badgeIcon={<Users className="size-4" />}
           title="Designed for Every"
           titleHighlight="Stakeholder"
-          description="Whether you're an administrator, vision leader, team member, or reviewer, CVP has the tools you need."
+          description="Whether you're an administrator, vision leader, team member, or reviewer, Canarys Vision Platform has the tools you need."
         />
 
         <Tabs

@@ -78,13 +78,13 @@ export function LandingFooter() {
                 <Mail className="size-4" />
                 contact@canarys.com
               </a>
-              <a
+              {/* <a
                 href="tel:+1234567890"
                 className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
                 <Phone className="size-4" />
                 +1 (234) 567-890
-              </a>
+              </a> */}
             </div>
 
             {/* Social Links */}
@@ -133,7 +133,7 @@ export function LandingFooter() {
         {/* Bottom Bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 md:flex-row">
           <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} Canarys Automations. All rights reserved.
+            &copy; {new Date().getFullYear()} Canarys Automations Pvt Ltd. All rights reserved.
           </p>
 
           <div className="flex gap-6 text-sm text-muted-foreground">

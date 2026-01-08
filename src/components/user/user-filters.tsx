@@ -20,7 +20,7 @@ import {
 import { IconSearch, IconX } from '@tabler/icons-react';
 import { UserRole, getRoleLabel } from '@/lib/constants/roles';
 
-const ROLES: UserRole[] = ['CEO', 'COO', 'CIO', 'CTO', 'TEAM_LEAD', 'MEMBER', 'VIEWER'];
+const ROLES: UserRole[] = ['CEO', 'COO', 'CIO', 'CTO', 'LEAD', 'TEAM_LEAD', 'MEMBER', 'VIEWER'];
 
 export function UserFilters() {
   const router = useRouter();

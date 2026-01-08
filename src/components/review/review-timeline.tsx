@@ -9,9 +9,12 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
-import { Loader2, Calendar, Plus, ChevronRight } from 'lucide-react';
+import { Plus, ChevronRight } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { PageLoader } from '@/components/ui/page-loader';
+import { EmptyState } from '@/components/ui/empty-state';
+import reviewsLottie from '@/assets/lotties/reviews.json';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -71,9 +74,10 @@ export function ReviewTimeline({ visionId, canCreate = false }: ReviewTimelinePr
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
+      <PageLoader
+        lottieData={reviewsLottie}
+        text="Loading reviews..."
+      />
     );
   }
 
@@ -89,23 +93,21 @@ export function ReviewTimeline({ visionId, canCreate = false }: ReviewTimelinePr
 
   if (reviews.length === 0) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center justify-center py-12">
-          <Calendar className="h-12 w-12 text-muted-foreground/50" />
-          <h3 className="mt-4 text-lg font-semibold">No reviews yet</h3>
-          <p className="mt-2 text-sm text-muted-foreground text-center max-w-sm">
-            Start tracking progress by creating your first review.
-          </p>
-          {canCreate && (
-            <Button asChild className="mt-4">
+      <EmptyState
+        lottieData={reviewsLottie}
+        title="No reviews yet"
+        description="Start tracking progress by creating your first review."
+        action={
+          canCreate ? (
+            <Button asChild>
               <Link href={`/reviews/new?visionId=${visionId}`}>
                 <Plus className="mr-2 h-4 w-4" />
                 Create Review
               </Link>
             </Button>
-          )}
-        </CardContent>
-      </Card>
+          ) : undefined
+        }
+      />
     );
   }
 

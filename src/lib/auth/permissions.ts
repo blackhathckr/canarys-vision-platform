@@ -63,7 +63,7 @@ const PERMISSION_MATRIX: Record<
 
   // COO: Operational access (all except delete users)
   [UserRole.COO]: {
-    users: ['read'],
+    users: ['create', 'read', 'update', 'delete'],
     visions: ['create', 'read', 'update', 'delete'],
     teams: ['create', 'read', 'update', 'delete'],
     activities: ['create', 'read', 'update', 'delete'],
@@ -79,7 +79,7 @@ const PERMISSION_MATRIX: Record<
 
   // CIO: Information/Tech focus
   [UserRole.CIO]: {
-    users: ['read'],
+    users: ['create', 'read', 'update', 'delete'],
     visions: ['create', 'read', 'update'],
     teams: ['create', 'read', 'update'],
     activities: ['create', 'read', 'update', 'delete'],
@@ -95,7 +95,7 @@ const PERMISSION_MATRIX: Record<
 
   // CTO: Technology focus
   [UserRole.CTO]: {
-    users: ['read'],
+    users: ['create', 'read', 'update', 'delete'],
     visions: ['create', 'read', 'update'],
     teams: ['create', 'read', 'update'],
     activities: ['create', 'read', 'update', 'delete'],
@@ -107,6 +107,22 @@ const PERMISSION_MATRIX: Record<
     analytics: ['read'],
     metrics: ['create', 'read', 'update'],
     fishbone: ['create', 'read', 'update'],
+  },
+
+  // LEAD: Full access (same as CEO)
+  [UserRole.LEAD]: {
+    users: ['create', 'read', 'update', 'delete'],
+    visions: ['create', 'read', 'update', 'delete'],
+    teams: ['create', 'read', 'update', 'delete'],
+    activities: ['create', 'read', 'update', 'delete'],
+    reviews: ['create', 'read', 'update', 'delete'],
+    risks: ['create', 'read', 'update', 'delete'],
+    challenges: ['create', 'read', 'update', 'delete'],
+    documents: ['create', 'read', 'update', 'delete'],
+    gallery: ['create', 'read', 'update', 'delete'],
+    analytics: ['read'],
+    metrics: ['create', 'read', 'update', 'delete'],
+    fishbone: ['create', 'read', 'update', 'delete'],
   },
 
   // TEAM_LEAD: Team-specific access
@@ -203,7 +219,7 @@ export async function canAccessTeam(
 
   // Executives can access all teams
   if (
-    [UserRole.CEO, UserRole.COO, UserRole.CIO, UserRole.CTO].includes(
+    [UserRole.CEO, UserRole.COO, UserRole.CIO, UserRole.CTO, UserRole.LEAD].includes(
       user.role
     )
   ) {
@@ -243,7 +259,7 @@ export async function canAccessVision(
 
   // Executives can access all visions
   if (
-    [UserRole.CEO, UserRole.COO, UserRole.CIO, UserRole.CTO].includes(
+    [UserRole.CEO, UserRole.COO, UserRole.CIO, UserRole.CTO, UserRole.LEAD].includes(
       user.role
     )
   ) {
@@ -283,7 +299,7 @@ export async function canModifyActivity(
 
   // Executives can modify all activities
   if (
-    [UserRole.CEO, UserRole.COO, UserRole.CIO, UserRole.CTO].includes(
+    [UserRole.CEO, UserRole.COO, UserRole.CIO, UserRole.CTO, UserRole.LEAD].includes(
       user.role
     )
   ) {
@@ -342,7 +358,7 @@ export async function getAccessFilter(
 
   // Executives see everything
   if (
-    [UserRole.CEO, UserRole.COO, UserRole.CIO, UserRole.CTO].includes(
+    [UserRole.CEO, UserRole.COO, UserRole.CIO, UserRole.CTO, UserRole.LEAD].includes(
       user.role
     )
   ) {

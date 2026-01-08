@@ -8,10 +8,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { formatDistanceToNow } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import {
-  Bell,
-  Loader2,
   Check,
   CheckCheck,
   Trash2,
@@ -24,8 +22,14 @@ import {
   Activity,
   Info,
   Filter,
+  CalendarIcon,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+
+import { PageLoader } from '@/components/ui/page-loader';
+import { EmptyState } from '@/components/ui/empty-state';
+import notificationsLottie from '@/assets/lotties/notifications.json';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -39,6 +43,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 
 interface Notification {
   id: string;
@@ -92,6 +102,8 @@ export default function NotificationsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
+  const [dateFrom, setDateFrom] = useState<Date | undefined>(undefined);
+  const [dateTo, setDateTo] = useState<Date | undefined>(undefined);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -113,6 +125,14 @@ export default function NotificationsPage() {
         params.set('type', typeFilter);
       }
 
+      if (dateFrom) {
+        params.set('dateFrom', dateFrom.toISOString());
+      }
+
+      if (dateTo) {
+        params.set('dateTo', dateTo.toISOString());
+      }
+
       const response = await fetch(`/api/notifications?${params}`);
       if (!response.ok) throw new Error('Failed to fetch notifications');
 
@@ -126,7 +146,7 @@ export default function NotificationsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [page, filter, typeFilter]);
+  }, [page, filter, typeFilter, dateFrom, dateTo]);
 
   useEffect(() => {
     fetchNotifications();
@@ -239,7 +259,7 @@ export default function NotificationsPage() {
       {/* Filters */}
       <Card>
         <CardContent className="pt-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:flex-wrap">
             <Tabs
               value={filter}
               onValueChange={(v) => {
@@ -282,6 +302,80 @@ export default function NotificationsPage() {
                 </SelectContent>
               </Select>
             </div>
+
+            {/* Date Range Filter */}
+            <div className="flex items-center gap-2">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      'w-[140px] justify-start text-left font-normal',
+                      !dateFrom && 'text-muted-foreground'
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {dateFrom ? format(dateFrom, 'MMM d, yyyy') : 'From date'}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={dateFrom}
+                    onSelect={(date) => {
+                      setDateFrom(date);
+                      setPage(1);
+                    }}
+                    disabled={(date) => dateTo ? date > dateTo : false}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+
+              <span className="text-muted-foreground">to</span>
+
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      'w-[140px] justify-start text-left font-normal',
+                      !dateTo && 'text-muted-foreground'
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {dateTo ? format(dateTo, 'MMM d, yyyy') : 'To date'}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={dateTo}
+                    onSelect={(date) => {
+                      setDateTo(date);
+                      setPage(1);
+                    }}
+                    disabled={(date) => dateFrom ? date < dateFrom : false}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+
+              {(dateFrom || dateTo) && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  onClick={() => {
+                    setDateFrom(undefined);
+                    setDateTo(undefined);
+                    setPage(1);
+                  }}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -295,21 +389,22 @@ export default function NotificationsPage() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-            </div>
+            <PageLoader
+              lottieData={notificationsLottie}
+              text="Loading notifications..."
+            />
           ) : notifications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-              <Bell className="h-12 w-12 mb-4 opacity-50" />
-              <p className="text-lg font-medium">No notifications</p>
-              <p className="text-sm">
-                {filter === 'unread'
+            <EmptyState
+              lottieData={notificationsLottie}
+              title="No notifications"
+              description={
+                filter === 'unread'
                   ? 'You have no unread notifications'
-                  : 'You have no notifications'}
-              </p>
-            </div>
+                  : 'You have no notifications'
+              }
+            />
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-6">
               {notifications.map((notification) => {
                 const Icon = typeIcons[notification.type] || Info;
                 const colorClass = typeColors[notification.type] || 'text-gray-500 bg-gray-100';

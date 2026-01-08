@@ -12,7 +12,6 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import {
   Calendar,
-  Edit,
   Trash2,
   Archive,
   MoreVertical,
@@ -45,6 +44,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { VisionProgress } from './vision-progress';
+import { EditVisionDialog } from './edit-vision-dialog';
 
 import type { VisionStatus } from '@/lib/validations/vision';
 
@@ -186,13 +186,16 @@ export function VisionHeader({ vision, canEdit, canDelete }: VisionHeaderProps) 
               Roadmap
             </Button>
             {canEdit && (
-              <Button
-                variant="outline"
-                onClick={() => router.push(`/visions/${vision.id}/edit`)}
-              >
-                <Edit className="mr-2 h-4 w-4" />
-                Edit
-              </Button>
+              <EditVisionDialog
+                vision={{
+                  id: vision.id,
+                  title: vision.title,
+                  description: vision.description,
+                  startYear: vision.startYear,
+                  endYear: vision.endYear,
+                  status: vision.status,
+                }}
+              />
             )}
 
             {(canEdit || canDelete) && (

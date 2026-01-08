@@ -29,8 +29,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { UserRole } from "@/lib/constants/roles"
-
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   user?: {
     id: string
@@ -38,7 +36,7 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
     firstName: string
     lastName: string
     avatar?: string | null
-    role: UserRole
+    role: string
   }
 }
 
@@ -113,7 +111,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
   const pathname = usePathname()
 
   // Check if user is an executive
-  const isExecutive = user?.role && ['CEO', 'COO', 'CIO', 'CTO'].includes(user.role)
+  const isExecutive = user?.role && ['CEO', 'COO', 'CIO', 'CTO', 'LEAD'].includes(String(user.role))
 
   // Format user data for NavUser component
   const userData = user ? {

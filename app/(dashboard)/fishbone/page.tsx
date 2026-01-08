@@ -7,13 +7,17 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Plus, Loader2, AlertTriangle } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 import { auth } from '@/lib/auth/auth-options';
+import { PageLoader } from '@/components/ui/page-loader';
+import { EmptyState } from '@/components/ui/empty-state';
+import fishboneLottie from '@/assets/lotties/fishbone.json';
 import { prisma } from '@/lib/db/prisma';
 import { hasPermission } from '@/lib/auth/permissions';
 import { Button } from '@/components/ui/button';
 import { FishboneCard } from '@/components/fishbone/fishbone-card';
+import { FishboneFilters } from '@/components/fishbone/fishbone-filters';
 
 interface FishbonePageProps {
   searchParams: Promise<{
@@ -86,15 +90,15 @@ async function FishboneList({
 
   if (diagrams.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center">
-        <AlertTriangle className="h-12 w-12 text-muted-foreground/50" />
-        <h3 className="mt-4 text-lg font-semibold">No diagrams found</h3>
-        <p className="mt-2 text-sm text-muted-foreground max-w-sm">
-          {search
+      <EmptyState
+        lottieData={fishboneLottie}
+        title="No diagrams found"
+        description={
+          search
             ? 'Try adjusting your search criteria.'
-            : 'Create your first fishbone diagram to analyze root causes.'}
-        </p>
-      </div>
+            : 'Create your first fishbone diagram to analyze root causes.'
+        }
+      />
     );
   }
 
@@ -139,9 +143,10 @@ async function FishboneList({
 
 function FishboneLoading() {
   return (
-    <div className="flex items-center justify-center py-12">
-      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-    </div>
+    <PageLoader
+      lottieData={fishboneLottie}
+      text="Loading diagrams..."
+    />
   );
 }
 
@@ -188,34 +193,7 @@ export default async function FishbonePage({
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-4">
-        <form className="flex flex-1 gap-4">
-          <select
-            name="reviewId"
-            defaultValue={params.reviewId || ''}
-            className="rounded-md border px-3 py-2 text-sm"
-          >
-            <option value="">All Reviews</option>
-            {reviews.map((review) => (
-              <option key={review.id} value={review.id}>
-                {review.period} - {review.title}
-              </option>
-            ))}
-          </select>
-
-          <input
-            type="text"
-            name="search"
-            placeholder="Search diagrams..."
-            defaultValue={params.search || ''}
-            className="flex-1 rounded-md border px-3 py-2 text-sm"
-          />
-
-          <Button type="submit" variant="secondary">
-            Filter
-          </Button>
-        </form>
-      </div>
+      <FishboneFilters reviews={reviews} />
 
       {/* Diagrams List */}
       <Suspense fallback={<FishboneLoading />}>

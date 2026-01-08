@@ -7,7 +7,7 @@
  * Supports horizontal and vertical layout modes.
  */
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
@@ -23,6 +23,10 @@ import {
   ChevronDown,
   ChevronUp,
   Loader2,
+  Flag,
+  Target,
+  Check,
+  LoaderCircle,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -35,6 +39,16 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+  Stepper,
+  StepperIndicator,
+  StepperItem,
+  StepperNav,
+  StepperSeparator,
+  StepperTitle,
+  StepperDescription as StepperDesc,
+  StepperTrigger,
+} from '@/components/ui/stepper';
 import {
   Dialog,
   DialogContent,
@@ -178,9 +192,35 @@ export function MilestoneTimeline({
     );
   }
 
+  // Sort milestones by year and order
+  const sortedMilestones = useMemo(() => {
+    return [...milestones].sort((a, b) => {
+      if (a.year !== b.year) return a.year - b.year;
+      return a.order - b.order;
+    });
+  }, [milestones]);
+
+  // Calculate current step based on milestones status
+  const currentStep = useMemo(() => {
+    const inProgressIndex = sortedMilestones.findIndex(m => m.status === 'IN_PROGRESS');
+    if (inProgressIndex !== -1) return inProgressIndex + 2;
+
+    const lastCompletedIndex = sortedMilestones.reduce((acc, m, i) =>
+      m.status === 'COMPLETED' ? i : acc, -1
+    );
+    return lastCompletedIndex + 3;
+  }, [sortedMilestones]);
+
+  const allCompleted = sortedMilestones.length > 0 &&
+    sortedMilestones.every(m => m.status === 'COMPLETED');
+
+  const startYear = sortedMilestones.length > 0 ? sortedMilestones[0].year : new Date().getFullYear();
+  const endYear = sortedMilestones.length > 0 ? sortedMilestones[sortedMilestones.length - 1].year : new Date().getFullYear();
+  const totalSteps = sortedMilestones.length + 2;
+
   return (
     <div className="space-y-6">
-      {/* Horizontal Timeline Overview */}
+      {/* Horizontal Timeline Overview with Stepper */}
       <Card>
         <CardHeader className="pb-4">
           <CardTitle className="text-lg">Timeline Overview</CardTitle>
@@ -188,52 +228,134 @@ export function MilestoneTimeline({
             Track progress across all milestones
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="relative">
-            {/* Timeline Line */}
-            <div className="absolute left-0 right-0 top-4 h-1 bg-muted" />
+        <CardContent className="overflow-x-auto">
+          <Stepper
+            value={currentStep}
+            orientation="horizontal"
+            indicators={{
+              completed: <Check className="size-4" />,
+              loading: <LoaderCircle className="size-4 animate-spin" />,
+            }}
+          >
+            <StepperNav className="flex items-start min-w-max gap-0">
+              {/* Start Marker */}
+              <StepperItem
+                step={1}
+                completed={true}
+                className="relative flex flex-col items-center w-24 shrink-0"
+              >
+                <StepperTrigger className="flex flex-col items-center gap-2 cursor-default">
+                  <StepperIndicator className="size-10 bg-primary border-primary text-primary-foreground">
+                    <Flag className="size-5" />
+                  </StepperIndicator>
+                  <div className="flex flex-col items-center text-center">
+                    <div className="text-[10px] font-semibold uppercase text-muted-foreground">
+                      Start
+                    </div>
+                    <StepperTitle className="text-xs font-semibold">
+                      {startYear}
+                    </StepperTitle>
+                  </div>
+                </StepperTrigger>
+                <StepperSeparator className="absolute left-[calc(50%+1.25rem)] top-5 h-0.5 w-14 bg-green-500" />
+              </StepperItem>
 
-            {/* Milestone Dots */}
-            <div className="relative flex justify-between">
-              {milestones.map((milestone) => {
-                const config = statusConfig[milestone.status];
-                const StatusIcon = config.icon;
+              {/* Milestone Steps */}
+              {sortedMilestones.map((milestone, index) => {
+                const isCompleted = milestone.status === 'COMPLETED';
+                const isInProgress = milestone.status === 'IN_PROGRESS';
+                const isAtRisk = milestone.status === 'AT_RISK';
+                const isDelayed = milestone.status === 'DELAYED';
+                const isLast = index === sortedMilestones.length - 1;
 
                 return (
-                  <div
+                  <StepperItem
                     key={milestone.id}
-                    className="flex flex-col items-center"
-                    style={{
-                      width: `${100 / milestones.length}%`,
-                    }}
+                    step={index + 2}
+                    completed={isCompleted}
+                    loading={isInProgress}
+                    className="relative flex flex-col items-center w-24 shrink-0"
                   >
-                    {/* Status Dot */}
-                    <div
+                    <StepperTrigger className="flex flex-col items-center gap-2 cursor-default">
+                      <StepperIndicator
+                        className={cn(
+                          'size-10 border-2 transition-all',
+                          isCompleted && 'bg-green-500 border-green-500 text-white',
+                          isInProgress && 'bg-blue-500 border-blue-500 text-white',
+                          isAtRisk && 'bg-yellow-500 border-yellow-500 text-white',
+                          isDelayed && 'bg-red-500 border-red-500 text-white',
+                          !isCompleted && !isInProgress && !isAtRisk && !isDelayed && 'bg-muted border-muted-foreground/30 text-muted-foreground'
+                        )}
+                      >
+                        {isCompleted ? (
+                          <Check className="size-5" />
+                        ) : isInProgress ? (
+                          <LoaderCircle className="size-5 animate-spin" />
+                        ) : isAtRisk ? (
+                          <AlertTriangle className="size-5" />
+                        ) : isDelayed ? (
+                          <XCircle className="size-5" />
+                        ) : (
+                          <Clock className="size-5 opacity-50" />
+                        )}
+                      </StepperIndicator>
+                      <div className="flex flex-col items-center text-center">
+                        <div className="text-[10px] font-semibold uppercase text-muted-foreground">
+                          {milestone.label}
+                        </div>
+                        <StepperTitle className={cn(
+                          'text-xs font-semibold',
+                          !isCompleted && !isInProgress && 'text-muted-foreground'
+                        )}>
+                          {milestone.year}
+                        </StepperTitle>
+                        <div className="text-[10px] font-medium mt-0.5">
+                          {Math.round(milestone.progress)}%
+                        </div>
+                      </div>
+                    </StepperTrigger>
+                    <StepperSeparator
                       className={cn(
-                        'relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-background',
-                        config.bgColor
+                        'absolute left-[calc(50%+1.25rem)] top-5 h-0.5 w-14',
+                        isCompleted && 'bg-green-500'
                       )}
-                    >
-                      <StatusIcon className={cn('h-4 w-4', config.color)} />
-                    </div>
-
-                    {/* Label */}
-                    <div className="mt-2 text-center">
-                      <p className="text-xs font-semibold">{milestone.label}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {milestone.year}
-                      </p>
-                    </div>
-
-                    {/* Progress */}
-                    <div className="mt-1 text-xs font-medium">
-                      {Math.round(milestone.progress)}%
-                    </div>
-                  </div>
+                    />
+                  </StepperItem>
                 );
               })}
-            </div>
-          </div>
+
+              {/* End Marker */}
+              <StepperItem
+                step={totalSteps}
+                completed={allCompleted}
+                className="relative flex flex-col items-center w-24 shrink-0"
+              >
+                <StepperTrigger className="flex flex-col items-center gap-2 cursor-default">
+                  <StepperIndicator
+                    className={cn(
+                      'size-10 border-2',
+                      allCompleted
+                        ? 'bg-green-500 border-green-500 text-white'
+                        : 'bg-muted border-muted-foreground/30 text-muted-foreground'
+                    )}
+                  >
+                    <Target className="size-5" />
+                  </StepperIndicator>
+                  <div className="flex flex-col items-center text-center">
+                    <div className="text-[10px] font-semibold uppercase text-muted-foreground">
+                      Goal
+                    </div>
+                    <StepperTitle className={cn(
+                      'text-xs font-semibold',
+                      !allCompleted && 'text-muted-foreground'
+                    )}>
+                      {endYear}
+                    </StepperTitle>
+                  </div>
+                </StepperTrigger>
+              </StepperItem>
+            </StepperNav>
+          </Stepper>
         </CardContent>
       </Card>
 

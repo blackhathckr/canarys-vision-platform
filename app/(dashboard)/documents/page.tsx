@@ -8,15 +8,16 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { Plus, FileText, Download, Loader2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { auth } from '@/lib/auth/auth-options';
 import { prisma } from '@/lib/db/prisma';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { hasPermission } from '@/lib/auth/permissions';
 import { DocumentFilters } from '@/components/documents';
-import { documentCategoryLabels } from '@/lib/validations/document';
+import { DocumentCard } from '@/components/documents/document-card';
+import { PageLoader } from '@/components/ui/page-loader';
+import { EmptyState } from '@/components/ui/empty-state';
+import documentsLottie from '@/assets/lotties/documents.json';
 
 interface DocumentsPageProps {
   searchParams: Promise<{
@@ -83,71 +84,6 @@ async function getDocuments(filters: { visionId?: string; category?: string; sea
   return { documents, visions, session };
 }
 
-function DocumentCard({ document }: { document: any }) {
-  const categoryLabel = document.category
-    ? documentCategoryLabels[document.category]
-    : 'Other';
-
-  return (
-    <Card className="p-6 hover:shadow-lg transition-shadow">
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-start gap-3 flex-1">
-          <FileText className="h-6 w-6 text-primary mt-1" />
-          <div className="flex-1 min-w-0">
-            <h3 className="text-lg font-semibold mb-1 truncate">
-              {document.title}
-            </h3>
-            {document.description && (
-              <p className="text-sm text-muted-foreground line-clamp-2">
-                {document.description}
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap gap-2 mb-4">
-        <Badge variant="outline">{categoryLabel}</Badge>
-        <Badge variant="secondary">
-          {(document.fileSize / 1024 / 1024).toFixed(2)} MB
-        </Badge>
-        {document.tags?.map((tag: string) => (
-          <Badge key={tag} variant="outline">
-            {tag}
-          </Badge>
-        ))}
-      </div>
-
-      <div className="flex items-center justify-between text-sm">
-        <div className="text-muted-foreground">
-          Uploaded by {document.uploadedBy.firstName} {document.uploadedBy.lastName}
-        </div>
-        <a
-          href={document.azureBlobUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1 text-primary hover:underline"
-        >
-          <Download className="h-4 w-4" />
-          Download
-        </a>
-      </div>
-
-      {document.vision && (
-        <div className="mt-3 pt-3 border-t text-sm">
-          <span className="text-muted-foreground">Vision: </span>
-          <Link
-            href={`/visions/${document.vision.id}`}
-            className="text-primary hover:underline"
-          >
-            {document.vision.title}
-          </Link>
-        </div>
-      )}
-    </Card>
-  );
-}
-
 async function DocumentsContent({ searchParams }: DocumentsPageProps) {
   const params = await searchParams;
   const { documents, visions } = await getDocuments(params);
@@ -166,15 +102,15 @@ async function DocumentsContent({ searchParams }: DocumentsPageProps) {
 
       {/* Documents Grid */}
       {documents.length === 0 ? (
-        <Card className="p-12 text-center">
-          <FileText className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-          <h3 className="text-lg font-semibold mb-2">No documents found</h3>
-          <p className="text-muted-foreground mb-4">
-            {params.visionId || params.category || params.search
+        <EmptyState
+          lottieData={documentsLottie}
+          title="No documents found"
+          description={
+            params.visionId || params.category || params.search
               ? 'Try adjusting your filters.'
-              : 'Upload your first document to get started.'}
-          </p>
-        </Card>
+              : 'Upload your first document to get started.'
+          }
+        />
       ) : (
         <>
           <div className="flex items-center justify-between">
@@ -195,9 +131,10 @@ async function DocumentsContent({ searchParams }: DocumentsPageProps) {
 
 function DocumentsLoading() {
   return (
-    <div className="flex items-center justify-center py-12">
-      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-    </div>
+    <PageLoader
+      lottieData={documentsLottie}
+      text="Loading documents..."
+    />
   );
 }
 

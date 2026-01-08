@@ -17,7 +17,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { label: 'Features', href: '#features' },
-  { label: 'Smart', href: '#smart' },
+  { label: 'Intelligence', href: '#smart' },
   { label: 'Roles', href: '#roles' },
   { label: 'Benefits', href: '#benefits' },
 ]

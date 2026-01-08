@@ -21,6 +21,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
+import usersLottie from '@/assets/lotties/users.json';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -165,12 +167,11 @@ export function UsersTable() {
 
   if (users.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center">
-        <p className="text-muted-foreground">No users found</p>
-        <p className="text-sm text-muted-foreground">
-          Try adjusting your filters or add a new user
-        </p>
-      </div>
+      <EmptyState
+        lottieData={usersLottie}
+        title="No users found"
+        description="Try adjusting your filters or add a new user"
+      />
     );
   }
 

@@ -32,9 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter,
 } from '@/components/ui/dialog';
-import { ScrollArea } from '@/components/ui/scroll-area';
 
 import {
   createVisionSchema,
@@ -130,16 +128,15 @@ export function CreateVisionDialog({ trigger, onSuccess }: CreateVisionDialogPro
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-lg max-h-[90vh] flex flex-col p-0">
-        <DialogHeader className="px-6 pt-6 pb-2">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
           <DialogTitle>Create New Vision</DialogTitle>
           <DialogDescription>
             Define a new vision with a specific year span. Milestones will be auto-generated based on the selected years.
           </DialogDescription>
         </DialogHeader>
 
-        <ScrollArea className="flex-1 px-6">
-          <form id="create-vision-form" onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Title */}
             <div className="space-y-2">
               <Label htmlFor="title">Vision Title *</Label>
@@ -272,27 +269,23 @@ export function CreateVisionDialog({ trigger, onSuccess }: CreateVisionDialogPro
                 </div>
               )}
             </div>
-          </form>
-        </ScrollArea>
 
-        <DialogFooter className="px-6 py-4 border-t">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setOpen(false)}
-            disabled={isLoading}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            form="create-vision-form"
-            disabled={isLoading}
-          >
-            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Create Vision
-          </Button>
-        </DialogFooter>
+          {/* Form Actions */}
+          <div className="flex justify-end gap-3 pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setOpen(false)}
+              disabled={isLoading}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isLoading}>
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Create Vision
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );

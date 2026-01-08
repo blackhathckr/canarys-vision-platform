@@ -165,7 +165,7 @@ export function TransformationBenefits() {
                 <div className="flex size-10 items-center justify-center rounded-full bg-destructive/10">
                   <X className="size-5 text-destructive" />
                 </div>
-                <h4 className="text-xl font-bold">Before CVP</h4>
+                <h4 className="text-xl font-bold">Before Canarys Vision Platform</h4>
               </div>
               <ul className="space-y-3">
                 {comparison.before.map((item, index) => (
@@ -194,7 +194,7 @@ export function TransformationBenefits() {
                 <div className="flex size-10 items-center justify-center rounded-full bg-green-500/10">
                   <CheckCircle2 className="size-5 text-green-500" />
                 </div>
-                <h4 className="text-xl font-bold">With CVP</h4>
+                <h4 className="text-xl font-bold">With Canarys Vision Platform</h4>
               </div>
               <ul className="space-y-3">
                 {comparison.after.map((item, index) => (

@@ -8,6 +8,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { formatDistanceToNow } from 'date-fns';
+import Lottie from 'lottie-react';
 import {
   Loader2,
   Send,
@@ -20,11 +21,51 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
+import commentsLottie from '@/assets/lotties/comments.json';
+
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
+
+/**
+ * Renders comment content with styled mentions.
+ * Converts @[User Name](userId) format to styled @User Name display.
+ */
+function renderContentWithMentions(content: string): React.ReactNode {
+  const mentionRegex = /@\[([^\]]+)\]\(([^)]+)\)/g;
+  const parts: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let match;
+
+  while ((match = mentionRegex.exec(content)) !== null) {
+    // Add text before the mention
+    if (match.index > lastIndex) {
+      parts.push(content.slice(lastIndex, match.index));
+    }
+
+    // Add styled mention (only show name, not ID)
+    const userName = match[1];
+    parts.push(
+      <span
+        key={`mention-${match.index}`}
+        className="text-primary font-medium bg-primary/10 px-1 rounded"
+      >
+        @{userName}
+      </span>
+    );
+
+    lastIndex = match.index + match[0].length;
+  }
+
+  // Add remaining text after last mention
+  if (lastIndex < content.length) {
+    parts.push(content.slice(lastIndex));
+  }
+
+  return parts.length > 0 ? parts : content;
+}
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -231,14 +272,27 @@ export function CommentsSection({
 
         {/* Comments List */}
         {isLoading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <div className="flex flex-col items-center justify-center py-8">
+            <Lottie
+              animationData={commentsLottie}
+              loop
+              autoplay
+              className="w-24 h-24"
+            />
+            <p className="mt-2 text-sm text-muted-foreground animate-pulse">
+              Loading comments...
+            </p>
           </div>
         ) : comments.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            <MessageSquare className="h-10 w-10 mx-auto mb-2 opacity-50" />
-            <p>No comments yet</p>
-            <p className="text-sm">Be the first to comment</p>
+          <div className="flex flex-col items-center justify-center py-8">
+            <Lottie
+              animationData={commentsLottie}
+              loop
+              autoplay
+              className="w-24 h-24"
+            />
+            <p className="mt-2 font-medium">No comments yet</p>
+            <p className="text-sm text-muted-foreground">Be the first to comment</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -300,7 +354,7 @@ export function CommentsSection({
                     </div>
                   ) : (
                     <p className="mt-1 text-sm whitespace-pre-wrap break-words">
-                      {comment.content}
+                      {renderContentWithMentions(comment.content)}
                     </p>
                   )}
                 </div>
